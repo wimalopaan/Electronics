@@ -361,6 +361,7 @@ On https://schiffsmodell.blogspot.com/p/grundlagen-zu-opentx.html[Holger Meyer] 
 *** [[elrs-escape32]]<<docs/elrs.adoc#elrs-escape32,Support for flashing / setup of `ESCape32` ESCs>>
 *** [[elrs-3rd-serial]]<<docs/elrs.adoc#elrs-3rd-serial,Third serial interface for ELRS V4>>
 *** [[elrs-esp-now]]<<docs/elrs.adoc#elrs-esp-now,CRSF-over-ESP-NOW for ELRS V4>>
+*** [[elrs-wm-multiswitch]]<<docs/elrs.adoc#elrs-wm-multiswitch,Integrated MultiSwitch over ELRS, ESP-NOW or CRSF UART>>
 *** [[elrs-esp-bridge]]<<docs/elrs.adoc#elrs-esp-bridge,ESP32C3-mini as USB/ESP-NOW-Bridge>>
 *** [[elrs-rxtx-analog]]<<docs/elrs.adoc#elrs-rxtx-analog,ELRS-receiver as TX-module with direct analog inputs>>
 *** [[elrs-tx-relay]]<<docs/elrs.adoc#elrs-tx-relay,ELRS-Transmitter as CRSF-Relay in ELRS V4>>

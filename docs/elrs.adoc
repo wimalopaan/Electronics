@@ -190,14 +190,18 @@ in ELRS V3 and V4, and how to get it.
 | e.g. for USM-RC-3
 
 4+h| MultiSwitch and LEDs
-| <<elrs_pwm_msw,PWM receiver as MultiSwitch>>
+| <<elrs_pwm_msw,PWM receiver as a classic MultiSwitch>>
 | branch `3.x.x-wmswitch`
 | fork
-| Switch addresses `240`, `241`. Outputs in `on/off` mode.
+| Switch addresses `240`, `241`; `On/Off` output mode. In the V4 fork, only without `WMMULTISWITCH`.
+| <<elrs-wm-multiswitch,Integrated MultiSwitch over ELRS, ESP-NOW or CRSF UART>>
+| –
+| fork: `WMMULTISWITCH`
+| Up to eight outputs; replaces the classic switch and RGB decoder.
 | <<elrs_pwm_msw,WS2812 RGB LEDs via MultiSwitch widget>>
 | branch `3.x.x-wmswitch`
 | fork
-| Switch addresses `248` ... `255`
+| Switch addresses `248` ... `255`; in the V4 fork, only without `WMMULTISWITCH`.
 | <<elrs-io-expand,I2C IO expander for MultiSwitch>>
 | –
 | planned
@@ -210,7 +214,7 @@ in ELRS V3 and V4, and how to get it.
 | Via the receiver's WiFi web interface
 | <<elrs-3rd-serial,Third serial interface>>
 | –
-| fork: `WMSERIAL2`
+| stock: `Serial3`
 | ESP32 receivers only
 | <<elrs-esp-now,CRSF over ESP-NOW (master)>>
 | –
@@ -218,12 +222,8 @@ in ELRS V3 and V4, and how to get it.
 | Forwards to ESP-NOW slaves with the same bind phrase
 | <<elrs-esp-now,Receiver as ESP-NOW slave>>
 | –
-| fork: `WMESPNOW_RECV`, `WMESPNOW_RECV_ADDR`
-| Disables reception over LoRa RF
-| <<elrs-esp-bridge,ESP32C3-mini as USB/ESP-NOW bridge>>
-| –
-| fork: `WMESPNOW_SERIAL_NO_RADIO`
-| ESP32-C3 only
+| fork: `WMESPNOW`, `WMESPNOW_SLAVE`
+| ESP-NOW with no RF pins assigned; normal ELRS with a complete RF layout.
 | <<elrs-rxtx-analog,RX-as-TX with direct analog inputs>>
 | –
 | fork: `WMRXTX_ANALOG`
@@ -244,17 +244,18 @@ For V3 the branch `3.x.x-wmaddress-arm4-sumdv3-chanext-switch` combines several 
 [cols="3,6",options="header"]
 |===
 | Switch | Effect
-| `-DWMEXTENSION` | Required for all extensions. Enables MultiSwitch, SumDV3 and RGB LEDs.
+| `-DWMEXTENSION` | Required for the WM extensions; enables classic CRSF switching, RGB and SumDV3.
 | `-DWMCRSF_CHAN_EXT` | 32-channel extension (TX and RX)
 | `-DWMCRSF_NO_HIGH_CHANNELS` | Do not output ch17-32 on the CRSF serial output
 | `-DWMCRSF_CH_OUT_CONCAT` | Output ch1-16 and ch17-32 (frame type `0x26`) back-to-back on every update, instead of alternating
 | `-DWMSUMDV3_SWAP` | Output ch17-32 as SumDV3 ch1-16
 | `-DWMFILTER32`, `-DWMFILTER32W=500` | Low-pass filter of channel values
 | `-DWMESCAPE32` | ESCape32 support
-| `-DWMSERIAL2` | Third serial interface (ESP32 only)
+| `-DWMESCAPE32_USE_SIMULTANEOUSLY` | Optional: experimental ESCape32 operation on both additional UARTs where available.
+| `-DWMMULTISWITCH` | Optional: integrated MultiSwitch on ESP32, replacing the classic switch and RGB decoder.
 | `-DWMESPNOW` | Forward CRSF over ESP-NOW (master)
-| `-DWMESPNOW_RECV`, `-DWMESPNOW_RECV_ADDR=0xEB` | Receiver as ESP-NOW slave, with the CRSF address of the slave
-| `-DWMESPNOW_SERIAL_NO_RADIO` | ESP32-C3 as USB/ESP-NOW bridge (no LoRa radio)
+| `-DWMESPNOW_SLAVE` | With `WMESPNOW`: slave-capable build; with `WMMULTISWITCH`, direct CRSF UART is also selectable.
+| `-DWMESPNOW_TELEMETRY_BROADCAST` | Master also forwards ordinary CRSF telemetry to the slaves.
 | `-DWMRXTX_ANALOG` | RX-as-TX with analog inputs on the PWM pins
 | `-DWMRELAY` | TX as CRSF relay (address NAT, link-stat `0x14` -> `0x15`)
 |===
@@ -273,17 +274,20 @@ The modifications for ELRS V4 you'll find <<elrs-mods-v4>>.
 The following modifications to ELRS 
 
 * <<elrs_sumdv3>> 
-* <<elrs_pwm_msw>>
+* <<elrs_pwm_msw>> (classic) and <<elrs-wm-multiswitch>> (integrated)
 * RGB Led via MultiSwitch-Widget
 * 32 channels extension <<elrs-ch32>>
 * ability to flash / setup ESCape32 ESCs <<elrs-escape32>> (s.a. <<escape32.adoc#,ESCape32: firmware for a family of small/medium BLDC (and brushed) motor controller (brushless/brushed ESC)>>)
 * forward CRSF over ESP-NOW (s.a. <<elrs-esp-now>>)
-* use ExpressLRS (on ESP32C3-mini) as USB2Serial/ESP-NOW bridge (s.a. <<elrs-esp-bridge>>)
 * use RX-as-TX receiver as tx-module for reneweing old handsets (s.a. <<elrs-rxtx-analog>>) 
 
 are also available for ELRS V4 now.
 
 Please find the source code here: https://github.com/wimalopaan/ExpressLRS/tree/wmextensions[]
+
+The fork's full https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/WM-Erweiterungen.adoc[build and configuration guide (German)] also covers hardware layouts.
+With PlatformIO, build the appropriate RX or TX target from `src`. In ExpressLRS Configurator, choose **Local** and select `<checkout>/src`.
+Put custom WM flags in `src/super_defines.txt`; the Configurator generates `user_defines.txt`.
 
 Be sure to put the following line 
 
@@ -349,8 +353,6 @@ Be sure to put the following lines
 -DWMFILTER32W=500
 # activate ESCape32 extension
 # -DWMESCAPE32
-# activate 3rd serial (Serial2) (only for ESP32)
-# -DWMSERIAL2
 ----
 
 in `super_defines.txt`.
@@ -419,58 +421,52 @@ Well, you van use the _CruiseController_ (see below). But you also can make use 
 
 Please find the source code here: https://github.com/wimalopaan/ExpressLRS/tree/wmextensions[]
 
-Be sure to include `-DWMEXTENSION` and `-DWMSERIAL2` 
-
-[source,console]
-----
-# activate Extensions (MultiSwitch, SumDV3, LedRGB)
--DWMEXTENSION
-
-# activate 3rd serial (Serial2) (only for ESP32)
--DWMSERIAL2
-----
+The third interface is now part of ExpressLRS as *Serial3* on supported ESP32 receivers.
+The old `WMSERIAL2` build flag is no longer needed. Assign RX/TX and the desired protocol to available receiver pins.
 
 [[elrs-esp-now]]
 === CRSF-over-ESP-NOW for ELRS V4
 
 This extension adds the _CRSF-over-ESP-NOW_ to ExpressLRS (s.a. <<protocols.adoc#crsf-esp-now,CRSF over ESP-NOW>>).
 
-With this extension one can use a dedicated ESP32-Module like the ESP32-C3-mini as a
-_slave_ devices. The _master_ receiver forwards all incoming RF-packets via CRSF-over-ESP-NOW
-to the _slave_ device. The slave device may then act as e.g. a MutliSwitch/E (see <<multiswitch.adoc#elrs_msw,ELRS-MultiSwitch>>).
+The ELRS-linked *master* uses `-DWMEXTENSION` and `-DWMESPNOW`.
+It forwards up to 16 RC channels to up to four slaves; extended CRSF frames can travel in both directions.
+Ordinary telemetry from master to slaves requires `-DWMESPNOW_TELEMETRY_BROADCAST` on the master.
 
-The ESP-NOW-Master is activated via the compilation options `-DWMEXTENSION` and `-DWMESPNOW`.
+For a *slave*, also enable `-DWMESPNOW_SLAVE` and omit all RF pin assignments in `hardware.json` or set them to `-1`.
+With a complete RF layout the same build starts as a normal ELRS receiver, not an ESP-NOW master; a partial layout is invalid.
+`ELRS_DEVICE_NAME` can optionally be set at build time for the slave build.
 
-Aside from _slave_ devices like the ESP32-C3-mini one can also use a usual ELRS-receiver as slave
-device. This is activatd via the compilation option `-DWMESPNOW_RECV`. If this is activated, the receiver
-stops receiving rc-packets via LoRa-RF. Instead it then use ESP-NOW as the main input. Both the master receiver 
-and the slave receiver _must_ use the same bind-phrase in order to authenticate each other. 
+The transmitter, master and slaves use the same binding phrase. The derived UID identifies the group; it is not authentication.
+The master assigns CRSF aliases `0xD0`–`0xD3` dynamically; they are not fixed switch addresses.
+The slave enters failsafe after 100 ms without fresh RC data.
 
-Using an normal ELRS-receiver as an _slave_ device, on can control _multiple_ models or parts of the 
-same model at the same time (see <<crsf-devices.adoc#multi-part-model,The Multipart-Model problem>>). 
+[[elrs-wm-multiswitch]]
+=== Integrated MultiSwitch over ELRS, ESP-NOW or CRSF UART
 
-In contrast to the normal LoRa-RF connection between TX-module and ELRS-receiver (master), where only _one_ receiver
-(with telemetry) could be connected, the ESP-NOW connection between the _master_ receiver and the _slave_ receiver
-could be a 1-to-many. Therefore multiple slave receivers could be bound to a master receiver.
+With `-DWMEXTENSION` and `-DWMMULTISWITCH`, an ESP32 receiver can act as a MultiSwitch.
+In **Output Mapping** in Lua or on the web, assign the desired outputs to **MultiSwitch** and reboot.
+Positions 1–8 in `pwm_outputs` determine the output numbers. The MultiSwitch menu offers digital and PWM outputs,
+virtual groups, patterns, failsafe and status. The default physical address is `0`, and the default virtual address is `1`.
+The classic decoder (switches from `240`, RGB from `248`) is then disabled.
 
-Be sure to include `-DWMEXTENSION` and `-DWMESPNOW`, if you want to use an
-ELRS-receiver as an ESP-NOW.
+With both ESP-NOW slave flags, a build without an RF layout initially starts in ESP-NOW mode.
+A press shorter than 500 ms in the two-second startup window switches immediately to direct CRSF UART and saves the selection.
+UART does not need a binding phrase, but it needs separate `serial_rx` and `serial_tx` pins (crossed wiring, common ground, 3.3 V, 8N1; 420000 baud by default).
+After one second without valid RC frames or addressed switch commands, the MultiSwitch enters failsafe.
+In UART mode RC frames only indicate link activity; normal servo outputs remain inactive.
 
-[source,console]
-----
-# activate Extensions (MultiSwitch, SumDV3, LedRGB)
--DWMEXTENSION
-
-# activate ESP-NOW forwarding
--DWMESPNOW
-
-# activate ESP-NOW receiver (disables esp-now forwarding, disables rf-connection)
--DWMESPNOW_RECV 
--DWMESPNOW_RECV_ADDR=0xEB
-----
+* *ESP32-C3 Super Mini:* RX GPIO20, TX GPIO21, BOOT GPIO9, optional active-low LED on GPIO8.
+  Example: `"pwm_outputs": [0, 1, 3, 4, 5, 6, 7, 10]` (the numbers match those printed on the board).
+  Remove `vbat: 0` from the default layout if using GPIO0 as an output.
+* *RadioMaster ER6 / ER8:* Back up the stock layout, remove the RF pin assignments and keep its `pwm_outputs`.
+  RX/TX are on GPIO3/1, and the button is on GPIO0. Press it only after power-up; the stock RGB LED does not indicate the selection window.
 
 [[elrs-esp-bridge]]
 === ESP32C3-mini as USB/ESP-NOW-Bridge
+
+This section describes an earlier approach. `WMESPNOW_SERIAL_NO_RADIO` is not a build option in the current branch.
+The <<elrs-wm-multiswitch,direct CRSF UART mode>> drives the local MultiSwitch; it is not a USB/ESP-NOW bridge.
 
 If one uses <<elrs-rxtx-analog>> and places the rx-as-tx inside the handset, there maybe no wired connection to the rx-as-tx from the outside
 to connect to the CRSF port (the JST-GH connector). And opening the enclosure to connect an USB2serial-adapter every time you want to change 
@@ -549,7 +545,7 @@ Be sure to include `-DWMEXTENSION` and `-DWMRELAY`.
 [[elrs-io-expand]]
 === ELRS-receiver with I2C IO-expander for MultiSwitch in ELRS V4
 
-t.b.d.
+`WMIOTLC59108` is currently a placeholder and does not implement an I²C port expander.
 
 === ELRS V3 Modifications
 
@@ -663,6 +659,8 @@ Then follow the steps as decribed under <<elrs-route>>.
 
 [[elrs_pwm_msw]]
 === Use an ELRS PWM-receiver as MultiSwitch
+
+This section describes the classic decoder. For V4 with `WMMULTISWITCH`, see <<elrs-wm-multiswitch>>.
 
 Every stock `pwm` receiver can output binary on/off signals or [0%;100%] duty-cycle pwm signals. The former is useful to switch light loads (up to 10mA) on and off, where the latter is useful to pwm modulate the output
 according to the correcpondig channel input. Both outputs can be used to control a logic-level MosFET to switch higher loads.
