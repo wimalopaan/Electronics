@@ -432,22 +432,39 @@ Beispiel (Gerät mit CRSF-Adresse `0xc0`, Schaltadresse `0`, Statusbits `0x05`):
 [[crsf-esp-now]]
 === CRSF über ESP-NOW
 
-Hiermit wird ein CRSF-Frame über ESP-NOW gesendet.
+Der ExpressLRS-Fork verwendet ausschließlich ESP-NOW-Protokoll *V6*.
+Ein Paket ist höchstens 138 Byte lang; mehrbyteige Zahlen sind Little-Endian.
+Es beginnt mit folgendem 17-Byte-Header:
 
-Das _Startbyte_ (`0xc8`), das Framelängenfeld und die CRC entfallen, da ESP-NOW bereits für die Frame-Abgrenzung und Fehlerprüfung sorgt.
-Zur Autorisierung der ESP-NOW-Frames eines Geräts werden die 6 `UID`-Bytes des Hashs der _Bindungsphrase_ vorangestellt.
-
-Gesamtes `ESP-NOW`-Paket: `[uid]` (6 Bytes) `[type]` `[payload]`
-
-[cols="1,2,5",options="header"]
+[cols="1,1,5",options="header"]
 |===
-| Byte | Feld | Beschreibung
-| 0 ... 5 | `UID` | 6 Bytes des Hashs der Bindungsphrase, in derselben Reihenfolge wie im ELRS-Array `UID`
-| 6 | `type` | CRSF-Frametyp
-| 7 ... | payload | CRSF-Nutzdaten (Byte 3 ... n-2 des CRSF-Frames). Erweiterte Frames enthalten `dest`/`src` (und bei Typ `0x32` auch `cmd-crc`).
+| Offset | Bytes | Feld
+| 0 | 2 | Kennung `45 4e` (`EN`)
+| 2 | 1 | Version `06`
+| 3 | 1 | Typ: `Cycle=1`, `Reply=2`, `Join=3`, `Discovery=4`
+| 4 | 6 | UID der Bindungsgruppe
+| 10 | 4 | Master-Sitzungs-ID
+| 14 | 2 | Sequenznummer
+| 16 | 1 | Flags: Kanalstatus `0x01`, Control-Rolle `0x02`, Control-Anmeldung möglich `0x04`, Control-only-Master `0x08`
 |===
 
-Die ESP-NOW-Paketlänge beträgt `len + 5` (`type` + Nutzdaten = höchstens 61 Bytes). Der Empfänger stellt `sync`, `len` und `crc8` wieder her.
+`Discovery` besteht nur aus dem Header. `Cycle` ergänzt an Offset 17 einen Byte großen Slot und an Offset 18 eine 16-Bit-Kanalmaske, gefolgt von CRSF-Frames ab Offset 20.
+`Join` und `Reply` ergänzen an Offset 17 die sechs Byte lange Master-MAC und an Offset 23 einen Slot; nur `Reply` darf anschließend Frames enthalten.
+RX-Slaves belegen Slots `0`–`2`, die Bridge den Control-Slot `3`. Discovery und Join sind Broadcast; Cycle und Reply sind Unicast.
+Bei Join ist der Slot `0xff`; sein Rollenbit unterscheidet Receiver und Control. Die Flags `0x04` und `0x08` sind nur bei Discovery zulässig.
+
+CRSF-Frames werden einschließlich Adresse, Längenfeld und CRC übertragen und geprüft.
+Bei Control-Paketen steht vor jedem Frame zusätzlich eine von null verschiedene 32-Bit-Frame-ID; RX-Slave-Frames besitzen dieses Präfix nicht.
+Ein RX-Cycle beginnt mit einem gepackten Basiskanalframe; ein Control-Cycle enthält kein RC-Echo.
+Ein erfolgreicher Send-Callback garantiert keine Verarbeitung durch die Gegenstelle.
+
+Die nominelle Masterzykluszeit beträgt 10 ms; Antwort-Timeouts und Funk-Retries können sie verlängern.
+Ein Slave verliert seine Registrierung nach 100 ms ohne frischen adressierten Cycle; der Master entfernt einen Peer nach 500 ms ohne gültige Antwort.
+
+Die UID ordnet Geräte einer Gruppe zu, authentifiziert sie aber nicht. Die aktuelle Peer-Konfiguration verschlüsselt die Pakete nicht.
+V1 bis V5 und ältere Firmware mit einem anderen V6-Discovery-Format sind nicht kompatibel.
+Einzelheiten zu Flags, Payloads, Anmeldung und Zeitlimits stehen in der
+https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/ESP-NOW-Protokoll.adoc[vollständigen V6-Protokollbeschreibung].
 
 Siehe auch <<elrs.de.adoc#elrs-esp-now,CRSF über ESP-NOW für ELRS V4>>.
 

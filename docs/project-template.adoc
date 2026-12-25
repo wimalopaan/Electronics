@@ -29,7 +29,7 @@ Only rows that apply to the project are needed. Status values: `ðŸŸ¢ active`, `ð
 | Hardware | https://oshwlab.com/...[OSHWLab], link:../images/my-project/board.zip[Gerber/BOM (zip)]
 | Firmware | https://github.com/wimalopaan/wmucpp/tree/master/boards/myProject[wmucpp: `boards/myProject`]
 | Software | LUA widget / mixer script
-| Configuration | CRSF menu on the handset / ELRS Buddy / WiFi
+| Configuration | CRSF menu on the handset / CoreTX web simulator via TX module or ESP-NOW bridge / WiFi; older alternative: ELRS Buddy
 | Video | https://www.youtube.com/...[YouTube]
 | See also | <<other.adoc#anchor,related project>>
 |===

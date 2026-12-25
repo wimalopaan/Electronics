@@ -182,8 +182,8 @@ in ELRS V3 and V4, and how to get it.
 |
 | <<elrs_sumdv3,SumDV3 output with 64 binary switches>>
 | branch `3.x.x-wmsumdv3`
-| fork
-| Switch addresses `240` ... `247`
+| fork: `WMSUMDV3_SWITCH`
+| Switch addresses `240` ... `247`, including with `WMMULTISWITCH`.
 | <<elrs_sumdv3,SumDV3: swap ch1-16 and ch17-32>>
 | branch `3.x.x-wmsumdv3` (`crsfch.lua`: `Flags` bit 1)
 | fork: `WMSUMDV3_SWAP`
@@ -197,11 +197,11 @@ in ELRS V3 and V4, and how to get it.
 | <<elrs-wm-multiswitch,Integrated MultiSwitch over ELRS, ESP-NOW or CRSF UART>>
 | –
 | fork: `WMMULTISWITCH`
-| Up to eight outputs; replaces the classic switch and RGB decoder.
+| Up to eight outputs; SumDV3 and RGB addresses remain available with their respective options.
 | <<elrs_pwm_msw,WS2812 RGB LEDs via MultiSwitch widget>>
 | branch `3.x.x-wmswitch`
-| fork
-| Switch addresses `248` ... `255`; in the V4 fork, only without `WMMULTISWITCH`.
+| fork: `WMRGBLED_SWITCH`
+| Switch addresses `248` ... `255`, including with `WMMULTISWITCH`.
 | <<elrs-io-expand,I2C IO expander for MultiSwitch>>
 | –
 | planned
@@ -219,15 +219,19 @@ in ELRS V3 and V4, and how to get it.
 | <<elrs-esp-now,CRSF over ESP-NOW (master)>>
 | –
 | fork: `WMESPNOW`
-| Forwards to ESP-NOW slaves with the same bind phrase
+| RX master for up to three RX slaves and one control bridge.
 | <<elrs-esp-now,Receiver as ESP-NOW slave>>
 | –
 | fork: `WMESPNOW`, `WMESPNOW_SLAVE`
 | ESP-NOW with no RF pins assigned; normal ELRS with a complete RF layout.
+| <<elrs-esp-bridge,USB/ESP-NOW bridge>>
+| –
+| fork: `WMESPNOW`, `WMESPNOW_BRIDGE`
+| TX target without RF pins; connects to a TX or RX master.
 | <<elrs-rxtx-analog,RX-as-TX with direct analog inputs>>
 | –
 | fork: `WMRXTX_ANALOG`
-| Configure with ELRS Buddy
+| Prefer the CoreTX web simulator for configuration.
 | <<elrs-tx-relay,TX module / RX-as-TX as CRSF relay>>
 | –
 | fork: `WMRELAY`
@@ -249,12 +253,15 @@ For V3 the branch `3.x.x-wmaddress-arm4-sumdv3-chanext-switch` combines several 
 | `-DWMCRSF_NO_HIGH_CHANNELS` | Do not output ch17-32 on the CRSF serial output
 | `-DWMCRSF_CH_OUT_CONCAT` | Output ch1-16 and ch17-32 (frame type `0x26`) back-to-back on every update, instead of alternating
 | `-DWMSUMDV3_SWAP` | Output ch17-32 as SumDV3 ch1-16
+| `-DWMSUMDV3_SWITCH` | Reserve switch addresses `240`–`247` for SumDV3, including with the integrated MultiSwitch.
+| `-DWMRGBLED_SWITCH` | Reserve switch addresses `248`–`255` for receiver RGB LEDs, including with the integrated MultiSwitch.
 | `-DWMFILTER32`, `-DWMFILTER32W=500` | Low-pass filter of channel values
 | `-DWMESCAPE32` | ESCape32 support
 | `-DWMESCAPE32_USE_SIMULTANEOUSLY` | Optional: experimental ESCape32 operation on both additional UARTs where available.
-| `-DWMMULTISWITCH` | Optional: integrated MultiSwitch on ESP32, replacing the classic switch and RGB decoder.
-| `-DWMESPNOW` | Forward CRSF over ESP-NOW (master)
+| `-DWMMULTISWITCH` | Optional: integrated MultiSwitch on ESP32, replacing the classic PWM switch decoder.
+| `-DWMESPNOW` | Enable ESP-NOW for an RX master, TX master or bridge.
 | `-DWMESPNOW_SLAVE` | With `WMESPNOW`: slave-capable build; with `WMMULTISWITCH`, direct CRSF UART is also selectable.
+| `-DWMESPNOW_BRIDGE` | With `WMESPNOW`: USB/ESP-NOW control bridge on a TX target without RF pins.
 | `-DWMESPNOW_TELEMETRY_BROADCAST` | Master also forwards ordinary CRSF telemetry to the slaves.
 | `-DWMRXTX_ANALOG` | RX-as-TX with analog inputs on the PWM pins
 | `-DWMRELAY` | TX as CRSF relay (address NAT, link-stat `0x14` -> `0x15`)
@@ -429,17 +436,50 @@ The old `WMSERIAL2` build flag is no longer needed. Assign RX/TX and the desired
 
 This extension adds the _CRSF-over-ESP-NOW_ to ExpressLRS (s.a. <<protocols.adoc#crsf-esp-now,CRSF over ESP-NOW>>).
 
-The ELRS-linked *master* uses `-DWMEXTENSION` and `-DWMESPNOW`.
-It forwards up to 16 RC channels to up to four slaves; extended CRSF frames can travel in both directions.
+`WMEXTENSION` is always required in addition to the options in the table.
+The role options `WMESPNOW`, `WMESPNOW_SLAVE`, `WMESPNOW_BRIDGE` and `WMRXTX_ANALOG` are enabled only when listed in the respective row.
+Each device needs its own build for its role; specify each option with `-D`.
+
+.Build options and roles
+[cols="2,2,4,5",options="header"]
+|===
+| Target / device | RF layout | Additional options | Result
+| RX | complete | `WMESPNOW` | RX master for up to three RX slaves and one bridge.
+| RX | no RF pins | `WMESPNOW`, `WMESPNOW_SLAVE` | RX slave; searches for an RX master.
+| RX | complete | `WMESPNOW`, `WMESPNOW_SLAVE` | Normal OTA receiver, not an ESP-NOW master.
+| TX | complete | `WMESPNOW` | TX master for a bridge; serial CRSF has priority.
+| TX | complete | `WMESPNOW`, `WMESPNOW_BRIDGE` | Also a TX master; the complete RF layout selects TX rather than bridge.
+| TX, ESP32 RX-as-TX | complete | `WMRXTX_ANALOG` | Local analog inputs, without ESP-NOW.
+| TX, ESP32 RX-as-TX | complete | `WMESPNOW`, `WMRXTX_ANALOG` | TX master with startup selection between bridge channels and local analog inputs.
+| TX, USB bridge | no RF pins | `WMESPNOW`, `WMESPNOW_BRIDGE` | Control slave; searches for a TX or RX master.
+|===
+
+`WMESPNOW_SLAVE` requires `WMESPNOW` on an RX target, and `WMESPNOW_BRIDGE` requires it on a TX target.
+The bridge itself does not need `WMRXTX_ANALOG`. A TX with `WMESPNOW` and no RF layout is invalid without `WMESPNOW_BRIDGE`.
+Partial RF layouts are also invalid when selecting an ESP-NOW role.
+With `WMMULTISWITCH`, a suitable RX slave can also be switched to <<elrs-wm-multiswitch,direct CRSF UART>>.
+
+On an ESP32 RX-as-TX with `WMESPNOW` and `WMRXTX_ANALOG`, normal TX operation outside AirPort waits three seconds at startup for a registered bridge *and* a valid base RC frame.
+If both arrive, wireless is selected; otherwise Wi-Fi is stopped and analog is selected.
+The choice remains fixed until reboot; a later bridge loss does not automatically switch to analog.
+
+The *RX master* uses `-DWMEXTENSION` and `-DWMESPNOW`.
+It forwards 16 base RC channels to up to three RX slaves and can additionally register one <<elrs-esp-bridge,control bridge>>.
+With `WMCRSF_CHAN_EXT` on the participating devices, the RX master can forward fresh extended bridge channels to slaves; CRSF configuration and telemetry can travel in both directions.
 Ordinary telemetry from master to slaves requires `-DWMESPNOW_TELEMETRY_BROADCAST` on the master.
 
 For a *slave*, also enable `-DWMESPNOW_SLAVE` and omit all RF pin assignments in `hardware.json` or set them to `-1`.
 With a complete RF layout the same build starts as a normal ELRS receiver, not an ESP-NOW master; a partial layout is invalid.
 `ELRS_DEVICE_NAME` can optionally be set at build time for the slave build.
 
-The transmitter, master and slaves use the same binding phrase. The derived UID identifies the group; it is not authentication.
-The master assigns CRSF aliases `0xD0`–`0xD3` dynamically; they are not fixed switch addresses.
-The slave enters failsafe after 100 ms without fresh RC data.
+The transmitter, master, slaves and bridge use the same binding phrase. The derived UID identifies the group; it is not authentication.
+The ESP-NOW peers do not use encryption.
+The master dynamically assigns CRSF aliases `0xD0`–`0xD2` to RX slaves; the bridge receives no alias.
+The slave loses its valid connection after 100 ms without fresh RC data.
+
+Only protocol V6 is currently supported. Older participants, including firmware using an earlier V6 discovery format, are incompatible and must be updated.
+`WMESPNOW_CHANNEL` and `WMESPNOW_TX_DBM` set RX-master defaults; saved RX settings can override them after reboot.
+Slaves automatically scan the permitted Wi-Fi channel range for the master.
 
 [[elrs-wm-multiswitch]]
 === Integrated MultiSwitch over ELRS, ESP-NOW or CRSF UART
@@ -448,7 +488,7 @@ With `-DWMEXTENSION` and `-DWMMULTISWITCH`, an ESP32 receiver can act as a Multi
 In **Output Mapping** in Lua or on the web, assign the desired outputs to **MultiSwitch** and reboot.
 Positions 1–8 in `pwm_outputs` determine the output numbers. The MultiSwitch menu offers digital and PWM outputs,
 virtual groups, patterns, failsafe and status. The default physical address is `0`, and the default virtual address is `1`.
-The classic decoder (switches from `240`, RGB from `248`) is then disabled.
+The classic PWM switch decoder is replaced. With `WMSUMDV3_SWITCH` or `WMRGBLED_SWITCH`, addresses `240`–`247` remain reserved for SumDV3 and `248`–`255` for receiver RGB LEDs, respectively.
 
 With both ESP-NOW slave flags, a build without an RF layout initially starts in ESP-NOW mode.
 A press shorter than 500 ms in the two-second startup window switches immediately to direct CRSF UART and saves the selection.
@@ -463,15 +503,33 @@ In UART mode RC frames only indicate link activity; normal servo outputs remain 
   RX/TX are on GPIO3/1, and the button is on GPIO0. Press it only after power-up; the stock RGB LED does not indicate the selection window.
 
 [[elrs-esp-bridge]]
-=== ESP32C3-mini as USB/ESP-NOW-Bridge
+=== USB/ESP-NOW bridge
 
-This section describes an earlier approach. `WMESPNOW_SERIAL_NO_RADIO` is not a build option in the current branch.
-The <<elrs-wm-multiswitch,direct CRSF UART mode>> drives the local MultiSwitch; it is not a USB/ESP-NOW bridge.
+The bridge connects a PC over USB CRSF to an ESP-NOW-enabled TX module or directly to an RX master.
+It automatically searches for an available master; no fixed priority is guaranteed when several are in range.
+Control data, CRSF configuration and telemetry are forwarded. The bridge also exposes its own CRSF device.
 
-If one uses <<elrs-rxtx-analog>> and places the rx-as-tx inside the handset, there maybe no wired connection to the rx-as-tx from the outside
-to connect to the CRSF port (the JST-GH connector). And opening the enclosure to connect an USB2serial-adapter every time you want to change 
-some ELRS parameters or configure some device (be aware that with <<elrs-rxtx-analog>> you do not have the possibility to connect to the rx-as-tx
-with normal ELRS over the air).
+Prefer the https://wimalopaan.github.io/CoreTx/[CoreTX web simulator] for operation.
+Connect the bridge by USB, or connect a TX module through a suitable serial CRSF interface.
+In Chromium over HTTPS or `localhost`, choose the port and matching baud rate under *External devices → CRSF / serial interface*, then open *Configure module …*.
+Channel output also requires enabling the external CRSF output in the virtual transmitter.
+https://github.com/Fourflies/elrsbuddy[ELRS Buddy] remains an older alternative.
+
+Build a suitable *TX target* for the bridge with `-DWMEXTENSION`, `-DWMESPNOW` and `-DWMESPNOW_BRIDGE`.
+All RF, antenna and PA pins in its hardware layout must be omitted or set to `-1`; a complete RF layout selects normal TX operation instead, and a partial layout is invalid.
+The <<elrs-wm-multiswitch,direct CRSF UART mode>> of an RX slave is not a USB bridge. `WMESPNOW_SERIAL_NO_RADIO` is not used.
+
+The TX module needs `WMEXTENSION` and `WMESPNOW`; the same two flags are required on the RX for direct RX-master operation.
+All ESP-NOW participants require the same binding phrase and compatible V6 firmware.
+`WMTX_ESPNOW_CHANNEL` selects the TX-master channel or the bridge's initial scan channel; `WMTX_ESPNOW_UART_BAUD` sets the bridge serial-port baud rate (default 400000).
+
+RF takes priority on the RX: a tentative RF connection suspends bridge output.
+Once an RF connection has existed since boot, bridge control remains locked until the RX is rebooted, even after RF loss and without a model match.
+If an RX model ID is configured, the PC must send a matching model selection for each control session; model ID `255` disables the match.
+A new RC frame is required after model selection; base and extended bridge channels expire independently after 100 ms.
+Serial CRSF has priority on a normal TX; analog RX-as-TX also uses its three-second startup selection.
+
+The full https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/ESP-NOW-Protokoll.adoc[ESP-NOW V6 protocol documentation] (German) describes packet format, registration and timeouts.
 
 [[elrs-rxtx-analog]]
 === ELRS-receiver as TX-module with direct analog inputs
@@ -487,13 +545,15 @@ of inputs (e.g. use the list that you normally find as `pwm-outputs` if the rx i
 
 If you want to use an analog gauge to monitor the battery, please select the corresponding pin.
 
-The configuration of the rx-as-tx receiver can be done via https://github.com/Fourflies/elrsbuddy[ELRS Buddy]. 
+Prefer the https://wimalopaan.github.io/CoreTx/[CoreTX web simulator] for configuration through the TX module's serial CRSF interface; see <<elrs-esp-bridge,USB/ESP-NOW bridge>> for connection details.
+https://github.com/Fourflies/elrsbuddy[ELRS Buddy] is an older alternative.
 
-There you find a button for the calibration. 
+In the module's CRSF menu, calibration is under *Analog Inputs / Gauge → Start calibration*.
+Calibration requires an active analog source; it is unavailable when the wireless bridge was selected as the channel source at startup.
 The calibration is done in steps:
 
 * set the analog inputs to neutral position (will be saved in the next step)
-* click the _Calibration_ button
+* select _Start calibration_ and confirm the command
 * move all analog inputs to their extrem positions
 * if there are no more changes in the extrem values the calibration stops after 10 seconds.
 * done!
@@ -506,8 +566,8 @@ Be sure to include `-DWMEXTENSION` and `-DWMRXTX_ANALOG`.
 -DWMEXTENSION
 
 # when Rx-as-Tx 
-# - uses PWM-Pins as analog channel inputs, no channels-data via handset / elrs-buddy
-# - permanently turns on rf-mode (switch to wifi-mode using elrs-buddy)
+# - uses PWM pins as analog channel inputs
+# - configure through CRSF, e.g. with the CoreTX web simulator
 -DWMRXTX_ANALOG
 ----
 
@@ -639,7 +699,8 @@ also the option to flip the channel groups 1-16 and 17-32 in the `SumDV3` output
 .This is V4 only
 [TIP]
 --
-To achieve the flipping in V4 you have to use the appropriate compile-time switch in `super_defines.txt`
+`WMSUMDV3_SWITCH` enables switch addresses `240`–`247` even with `WMMULTISWITCH`.
+Use `WMSUMDV3_SWAP` to swap the channel groups.
 --
 
 This modification is ideal to use in combination with e.g. the USM-RC-3 (Fa. Beier: https://www.beier-electronic.de/modellbau/produkte/usm-rc-3/usm-rc-3.php[]). 

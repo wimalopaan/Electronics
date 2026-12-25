@@ -38,7 +38,7 @@ toc::[]
 | Hardware | link:../images/rc720e32/RC_720_32_E_02.zip[Gerber/BOM (zip)], link:../images/rc720e32/RC_720_32_E_02.T3001[TARGET 3001!], https://aisler.net/p/GBXFAZAU[Aisler]
 | Firmware | https://github.com/wimalopaan/wmucpp/tree/master/boards/rc720E32[wmucpp: `boards/rc720E32`]
 | Software | https://github.com/wimalopaan/LUA?tab=readme-ov-file#widget-for-rc720e32-schottel-controller[Widget], https://github.com/wimalopaan/LUA?tab=readme-ov-file#mixer-script-crsfch-lua[`crsfch.lua`]
-| Konfiguration | CRSF-Menü am Sender, https://github.com/Fourflies/elrsbuddy[ELRS Buddy], https://roboremo.app[RoboRemo]
+| Konfiguration | CRSF-Menü am Sender oder https://wimalopaan.github.io/CoreTx/[CoreTX-Web-Simulator] über Sendemodul bzw. ESP-NOW-Bridge; https://github.com/Fourflies/elrsbuddy[ELRS Buddy] als ältere Alternative, https://roboremo.app[RoboRemo]
 | Video | https://www.youtube.com/watch?v=SKY4m7ZwLko[2024-11-29 #2], https://www.youtube.com/watch?v=N4GWDGqdjiw[2024-11-29 #3], https://www.youtube.com/watch?v=xTm-Tu6g5xw[2024-11-30], https://www.youtube.com/watch?v=H0YH8MUBlFo[2025-09-22], https://www.youtube.com/watch?v=_Te1dMsY6Sw[2026-04-04], https://www.youtube.com/watch?v=Z9C6JLJYIQY[2026-04-12], <<videos.de.adoc#v-rc720e,alle Videos (10)>>
 |===
 
@@ -105,7 +105,7 @@ Funktionen:
 * IBus / SBus / SumDV3-Eingang
 ** Eingang für Lenkung und Antriebsleistung
 ** Konfiguration über ELRS
-** PC-Anbindung über ELRSBuddy: https://fourflies.mooo.com/elrsbuddy[] und https://github.com/Fourflies/elrsbuddy[]
+** PC-Konfiguration über ELRS/CRSF vorzugsweise mit dem https://wimalopaan.github.io/CoreTx/[CoreTX-Web-Simulator] über Sendemodul oder <<elrs.de.adoc#elrs-esp-bridge,ESP-NOW-Bridge>>; ältere Alternative: https://github.com/Fourflies/elrsbuddy[ELRS Buddy]
 
 * CPPM/N, CPPM/P, PWM-Overlay
 ** Eingang für Lenkung und Antriebsleistung
