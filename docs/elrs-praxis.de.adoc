@@ -1,0 +1,356 @@
+= ExpressLRS V4 im Funktionsmodellbau
+:lang: de
+:toc:
+:toc-title: Inhalt
+:toclevels: 2
+:imagesdir: ../elrs/v4-praxis
+:figure-caption: Abbildung
+
+<<elrs-praxis.adoc#,English>> | *Deutsch*
+
+<<../README.de.adoc#,RC-Elektronik>> / <<elrs.de.adoc#,ExpressLRS>> / V4 im Funktionsmodellbau
+
+Eine Positionsleuchte am Lkw, eine Winde am Abschleppwagen oder ein
+eigener Empfänger im Anhänger: Dieses Heft zeigt, wie das jeweilige Signal
+vom Bedienelement bis zur Funktion im Modell kommt. Die Zeichnungen sind
+Prinzipskizzen, keine Pinpläne für bestimmte Platinen.
+
+Teil I verwendet *Standard-ExpressLRS* und einen Empfänger mit
+geeigneten PWM-Ausgängen. Teil II zeigt ausschließlich die *WM-Erweiterungen für
+ExpressLRS V4* aus diesem Fork. Nicht jede Platine und nicht jede
+WM-Firmware unterstützt alle gezeigten Funktionen. Hardwarebelegung,
+Build-Vorgaben und Flashen stehen in der
+<<elrs.de.adoc#elrs-mods-v4,technischen V4-Dokumentation>>.
+
+== Teil I: Ohne ELRS-Modifikation
+
+=== Zuerst: Eine LED ohne PWM schalten
+
+*Am Modell:* Wer nur *Ein* und *Aus* braucht, stellt im Empfängermenü
+unter *Output Mapping* für den gewählten *Output Ch* den *Output Mode*
+auf *On/Off*. Unter *Input Ch* den freien RC-Kanal zuordnen. Bei nicht
+invertiertem Ausgang liegt unterhalb der Kanalmitte ein konstanter
+Low-Pegel an, oberhalb ein konstanter High-Pegel. Der Ausgang liefert
+weder Servoimpulse noch ein 10-kHz-Signal.
+
+.Ein Schalter am Sender ergibt am Empfänger einen festen Logikpegel.
+image::v4-on-off.svg[EdgeTX-Zweistufenschalter schaltet einen RC-Kanal zwischen Aus und Ein; der ExpressLRS-Ausgang im On/Off-Modus liefert Low oder High]
+
+*In EdgeTX:* Einen Zweistufenschalter als Mischerquelle auf einen
+freien, übertragenen Kanal legen. Im Kanalmonitor prüfen, dass die
+beiden Stellungen auf unterschiedlichen Seiten der Mitte liegen.
+Für den Failsafe am Empfänger *Set Pos* mit dem geprüften Aus-Wert
+wählen. Zum Anschluss einer LED eignet sich dieselbe Transistor- oder
+ULN2803-Schaltung wie im nächsten Beispiel. Direkt am Pin nur dann
+anschließen, wenn Logikspannung und zulässiger Ausgangsstrom bekannt
+sind; auch dann braucht die LED einen Vorwiderstand.
+
+=== 1. Eine LED per 10-kHz-PWM schalten
+
+*Am Modell:* Ein Schalter am Sender schaltet das Positionslicht.
+Der 10-kHz-Ausgang steuert einen kleinen, zum Empfängerpegel passenden
+Transistortreiber, der den LED-Strom schaltet. LED und Vorwiderstand
+liegen im Lastkreis. Empfänger und Treiber brauchen gemeinsame Masse.
+
+.Der PWM-Ausgang steuert die Schaltstufe für das Positionslicht.
+image::v4-rc-led.svg[Die PWM-Leitung geht zum Treiber; eine darunter gezeichnete Masseleitung verbindet Empfänger und Treiber mit Last-Minus]
+
+.Zwei konkrete Schaltungen: einzelner N-MOSFET oder ein Kanal des ULN2803A.
+image::v4-led-schaltung.svg[LED und Vorwiderstand liegen zwischen Last-Plus und MOSFET-Drain beziehungsweise ULN2803A OUT1; die untere Masseleitung verbindet RX GND und Treibermasse mit Last-Minus]
+
+*Verdrahtung:* LED-Anode zum Pluspol, in Reihe mit dem Vorwiderstand;
+LED-Kathode an den schaltenden Ausgang. Bei 5 V Lastversorgung und
+einer roten LED mit etwa 2 V Flussspannung ist 1 kΩ ein Startwert
+für wenige Milliampere. Beim ULN2803A den Spannungsabfall der
+Darlington-Stufe berücksichtigen. `COM` bleibt bei dieser rein
+nichtinduktiven Last offen.
+
+*Am Empfänger:* Anders als beim ersten Beispiel *Output Mode* auf
+*10kHzDuty* stellen. Die Frequenz bleibt bei 10 kHz, der RC-Kanal
+verändert den Tastgrad. Das erlaubt auch Zwischenstufen für die Helligkeit.
+
+*In EdgeTX:* Unter *Mischer* einen freien Kanal wählen, beispielsweise
+CH7, sofern er im verwendeten Kanalmodus übertragen wird.
+Einen Zweistufenschalter als Quelle eintragen. Im Kanalmonitor prüfen,
+ob der Schalter zwei Werte liefert. Am Modell prüfen: 0 % Tastgrad
+schaltet die LED aus, 100 % schaltet sie ein. Zum Dimmen kann ein
+Drehgeber statt des Schalters den Kanal steuern.
+
+=== 2. Einen Motor in eine Richtung betreiben
+
+*Am Modell:* Eine Pumpe oder ein Lüfter läuft nur in eine Richtung.
+Der 10-kHz-Ausgang steuert für einen kleinen Bürstenmotor eine passende
+PWM-Leistungsstufe, etwa mit einem Logikpegel-MOSFET und einer
+Freilaufdiode am Motor. Der Motorstrom kommt aus der Lastversorgung,
+nicht aus dem Signalpin. Empfänger und Treiber brauchen gemeinsame Masse.
+
+.Der 10-kHz-Tastgrad steuert die Leistungsstufe; der Motorstrom fließt separat.
+image::v4-motor-einweg.svg[Empfänger steuert die Leistungsstufe mit 10-kHz-PWM; die Motorversorgung speist über die Leistungsstufe die Pumpe]
+
+.Zwei konkrete Schaltungen für einen kleinen Bürstenmotor in einer Richtung.
+image::v4-motor-schaltung.svg[MOSFET mit externer Freilaufdiode am Motor oder ULN2803A mit interner Freilaufdiode und COM an Motor-Plus]
+
+*Verdrahtung:* Beim N-MOSFET die externe Freilaufdiode parallel zum
+Motor anschließen, mit der *Kathode an Motor-Plus*. Beim ULN2803A
+liegt der Motor zwischen Motor-Plus und `OUT1`; `COM` kommt an
+Motor-Plus, damit die interne Freilaufdiode wirken kann. Für beide
+Varianten Treiber, Schutz und Versorgung nach Anlauf- und
+Blockierstrom auslegen. Den ULN2803A nur bei genügend kleinem
+Motorstrom verwenden: Eingangsansteuerung mit dem tatsächlichen
+Empfängerpegel, Spannungsabfall und Erwärmung prüfen. Einen
+Logikpegel-MOSFET nach seinem spezifizierten Einschaltwiderstand bei
+der tatsächlichen Gatespannung auswählen, nicht nach der Schwellspannung.
+
+*In EdgeTX:* Für Ein/Aus einen Zweistufenschalter, für eine regelbare
+Drehzahl einen Drehgeber auf einen freien Kanal mischen. Für diese
+Schaltung den Empfängerausgang auf *10kHzDuty* stellen; 0 % Tastgrad
+bedeutet *Stopp*. Den Empfänger-Failsafe auf
+die Aus-Stellung setzen, nicht den letzten Fahrbefehl halten. Ohne
+Last prüfen, dass der Motor beim Einschalten und bei Funkverlust
+aus bleibt oder stoppt.
+
+=== 3. Eine Winde vorwärts und rückwärts betreiben
+
+*Am Modell:* Die Winde holt ein, hält an oder gibt Seil aus. Dieser
+Aufbau braucht *zwei getrennte Ausgänge am ELRS-Empfänger*, beide auf
+*10kHzDuty*. Ausgang A steuert `IN1` der MP6513-H-Brücke, Ausgang B
+steuert `IN2`. Nur der Eingang der gewünschten Richtung erhält PWM,
+der andere bleibt Low. Bei Stopp sind *beide* Low, also 0 % Tastgrad
+auf beiden Ausgängen. Die H-Brücke treibt den Motor dann nicht mehr an;
+das ersetzt keine mechanische Haltebremse. Einen Servoimpulsdecoder
+braucht dieser Aufbau nicht.
+
+.Zwei Empfängerausgänge steuern die beiden Eingänge der H-Brücke.
+image::v4-winde-mp6513.svg[Zwei 10-kHz-PWM-Ausgänge des Empfängers gehen getrennt an IN1 und IN2; MP6513 steuert die Winde und erhält eine eigene Motorversorgung]
+
+*In EdgeTX:* Das folgende Beispiel fährt mit fester Geschwindigkeit
+und hat einen Totbereich um die Mitte. CH7 und CH8 sind Beispiele;
+beide Kanäle müssen frei sein und im gewählten ELRS-Kanalmodus
+übertragen werden.
+
+.Vom Geber verzweigt der Signalweg erst in EdgeTX in zwei Richtungen.
+image::v4-winde-edgetx.svg[Selbstzentrierender Knüppel oder Dreistufenschalter liefert den Input Winde; zwei logische Schalter steuern je einen Mischerkanal und einen zugehörigen PWM-Ausgang]
+
+. Unter *Inputs* `Wnd` anlegen: selbstzentrierender Knüppel oder
+  Dreistufenschalter als Quelle, Gewicht 100 %, Trimmung aus.
+. Unter *Logische Schalter* zwei Bedingungen auf demselben Input
+  anlegen: `L01: a>x, Wnd, +10` für *Einholen* und
+  `L02: a<x, Wnd, −10` für *Ausgeben*. Die Bedingungen schließen sich
+  aus; dazwischen sind beide Schalter aus. Beide Mischer ohne
+  Verzögerung und ohne Langsam-Funktion einstellen.
+. Unter *Mischer* pro Kanal zuerst eine ständig aktive Zeile
+  `MAX` mit Gewicht `−100 %` für *Aus* eintragen. Darunter eine Zeile
+  `MAX` mit Gewicht `+100 %`, Verknüpfung *Ersetzen (Replace)*: auf CH7
+  mit Schalter `L01`, auf CH8 mit `L02`. Im Empfänger CH7 auf Ausgang A
+  und CH8 auf Ausgang B legen, jeweils ohne Invertierung.
+
+[cols="2,2,2",options="header"]
+|===
+| Geberstellung | CH7 / A → IN1 | CH8 / B → IN2
+| Einholen | `+100` → aktiv | `−100` → Low
+| Mitte / Stopp | `−100` → Low | `−100` → Low
+| Ausgeben | `−100` → Low | `+100` → aktiv
+|===
+
+Für einen ersten Versuch mit weniger Leistung kann die aktive
+`MAX`-Zeile auf `0 %` Gewicht gesetzt werden: Kanalwert `0` ergibt
+am betreffenden Ausgang ungefähr 50 % Tastgrad. Entscheidend:
+*Gebermitte* muss weiterhin beide Kanäle auf `−100` setzen.
+
+*Auf der Werkbank:* Empfänger und Treiber brauchen gemeinsame Masse.
+Logikpegel, Versorgung, Anlauf- und Blockierstrom sowie Kühlung
+prüfen. Für beide Empfängerausgänge *Failsafe → Set Pos* auf den
+jeweils gemessenen Aus-Wert einstellen; nicht *Last Pos*.
+Vor dem Anschließen des Motors mit dem Kanalmonitor und nach
+Möglichkeit am Empfängerpin prüfen, dass nie beide Richtungen aktiv
+sind. Anschließend Stopp, Richtungswechsel über die Mittelstellung
+und Funkverlust ohne Seillast testen.
+
+== Teil II: Mit den WM-Erweiterungen für ExpressLRS V4
+
+=== 4. Dieselbe LED mit dem integrierten MultiSwitch schalten
+
+*Am Modell:* Für das Positionslicht bleibt die Verdrahtung wie bei
+*On/Off*. Bei beiden Modi kann eine kleine LED mit Vorwiderstand an
+einem dafür geeigneten Pin hängen; wenn die Last mehr Strom braucht,
+bleibt der Treiber in beiden Fällen nötig. Der Unterschied ist der
+Schaltbefehl: Bei *On/Off* entscheidet der Wert eines RC-Kanals, beim
+integrierten *MultiSwitch* ein CRSF-Schaltbefehl. Damit lassen sich
+auch mehrere Ausgänge gruppieren oder Blinkmuster auslösen.
+
+.Anderer Schaltbefehl, gleiche Verdrahtung am Empfängerausgang.
+image::v4-multiswitch.svg["Ein RC-Kanal steuert On/Off, ein CRSF-Schaltbefehl steuert MultiSwitch; beide schalten dieselbe LED-Schaltung am Empfängerausgang"]
+
+*Auf der Werkbank:* Einen freien, geeigneten Ausgang unter
+*Output Mapping* auf *MultiSwitch* stellen, neu starten und zuerst
+*Output Test* im MultiSwitch-Menü verwenden. Nur eine kleine LED mit
+passendem Vorwiderstand direkt anschließen, wenn Spannung und zulässiger
+Pin-Strom bekannt sind. Für die Bedienung vom Sender ein passendes
+EdgeTX-Widget oder Skript verwenden, das CRSF-Schaltbefehle sendet.
+Ein normaler EdgeTX-Kanalmischer ersetzt diesen Schaltbefehl nicht.
+Unter <<elrs.de.adoc#elrs-wm-multiswitch,Integrierter MultiSwitch>>
+stehen die Details zu Pinzuordnung, Schaltadressen und Failsafe.
+
+=== 5. Größere Lasten über einen ULN2803 schalten
+
+*Am Modell:* Derselbe MultiSwitch-Befehl schaltet jetzt mehrere Leuchten
+oder ein geeignetes Relais. Der Empfänger liefert nur das Steuersignal.
+Der ULN2803 schaltet die Minusseite der Last gegen Masse.
+
+.Ein Treiberkanal als Beispiel; weitere Kanäle werden nach demselben Prinzip angeschlossen.
+image::v4-uln2803.svg[MultiSwitch-Ausgang am ULN2803-Eingang; Last zwischen Plus und Treiberausgang; Empfänger und Treiber haben gemeinsame Masse]
+
+*Auf der Werkbank:* Empfänger, Treiber und Lastversorgung brauchen in
+diesem Aufbau gemeinsame Masse. Prüfen, ob der Empfängerpegel den
+eingesetzten Treiber bei der vorgesehenen Last sicher ansteuert.
+Strom pro Kanal, gleichzeitige Lasten, Spannungsabfall und Erwärmung
+beachten. LEDs brauchen weiterhin eine Strombegrenzung. Bei induktiver
+Last wie einem Relais den *COM*-Anschluss für die internen
+Freilaufdioden gemäß Datenblatt mit dem Last-Plus verbinden.
+
+=== 6. RGB-Licht und Sound über getrennte Wege steuern
+
+*Am Modell:* Die RGB-Leiste wechselt Farbe, während ein Soundmodul beim
+Rückwärtsfahren einen Warnton abspielt. Das sind zwei verschiedene
+Signalwege: Der Empfänger steuert unterstützte adressierbare RGB-LEDs
+selbst; über *SUMD V3* überträgt er Daten an ein externes Modul.
+
+.Die RGB-Daten bleiben am Empfänger; SUMD V3 geht zum Soundmodul.
+image::v4-rgb-sumd.svg[Zwei getrennte Pfade: RGB-Daten zur LED-Leiste und SUMD V3 zum Licht- und Soundmodul]
+
+*RGB-Licht:* Eine WS2812B-Kette lässt sich z. B. am RGB-Datenausgang
+des *BETAFPV SuperP 14CH* anschließen. Die Daten gehen an `DIN` der
+ersten LED, dann jeweils von `DOUT` zur nächsten `DIN`. Empfänger
+und LED-Versorgung brauchen gemeinsame Masse; bei 3,3-V-Daten und
+5-V-LEDs einen geeigneten Pegelwandler vorsehen.
+
+.WS2812B-Kette am BETAFPV SuperP: Daten in Reihe, Versorgung parallel.
+image::v4-ws2812b.svg["Der RGB-Datenausgang führt zum DIN der ersten LED. DOUT führt zum DIN der nächsten LED. Beide LEDs hängen parallel an 5 V und teilen GND mit dem Empfänger."]
+
+Die logischen *RGB-Schaltadressen* sind `248`–`255`, beginnend mit
+`248` für die erste Gruppe. Im
+<<multiswitch.de.adoc#msw_widget,EdgeTX-MultiSwitch-Widget>> lassen
+sich die LEDs schalten und ihre Farbe einstellen. Die LED-Kette muss
+im <<elrs.de.adoc#elrs_pwm_msw,Empfängerprofil>> eingetragen sein; die
+erste konfigurierte Status-LED bleibt für den Empfängerstatus reserviert.
+
+*SUMD V3 und sein MultiSwitch:* Der
+link:https://www.beier-electronic.de/modellbau/produkte/usm-rc-3/usm-rc-3.php[BEIER USM-RC-3]
+kann laut Hersteller bis zu 16 Kanäle aus SUMD3 auswerten. Zuerst einen
+einzelnen Proportionalkanal am Modul prüfen, etwa für den Fahrsound.
+Die WM-Schalterweitergabe kann zusätzlich *bis zu 64 Schaltzustände
+in acht 8er-Gruppen* im SUMD-V3-Signal übertragen. Anders als in
+Kapitel 4 wird dabei kein Empfängerpin geschaltet. Ob und wie viele
+dieser Schaltbits das konkrete Modul auswertet, hängt von dessen
+Firmware und Konfiguration ab. SUMD3-Unterstützung allein ist kein
+Nachweis für die Auswertung aller 64 Schaltbits. Mit einer einzelnen
+Schaltfunktion beginnen und am Modul prüfen.
+
+*Adresse im EdgeTX-MultiSwitch-Widget:* Für die erste Achtergruppe
+die Schaltadresse *240* einstellen, für die zweite *241* und so
+weiter bis *247* für die achte Gruppe. Beispiel: Adresse *240*,
+Schalter 1, setzt das erste SUMD-V3-Schaltbit. Das ist eine logische
+*Schaltadresse*, keine CRSF-Geräteadresse. Die Adressen `240`–`247`
+sind für SUMD V3 reserviert und dürfen nicht für die lokalen
+MultiSwitch-Ausgänge aus Kapitel 4 verwendet werden.
+
+Die SUMD-Kanalreihenfolge steht unter
+<<elrs.de.adoc#elrs_sumdv3,SUMD V3 und MultiSwitch>>.
+
+=== 7. Zugmaschine und Anhänger per ESP-NOW verbinden
+
+*Am Modell:* Der Handsender funkt per ELRS zur Zugmaschine. Der
+Empfänger dort ist der *Master* und gibt die Steuerdaten per ESP-NOW
+an den *Slave* im Anhänger weiter. Dieser bedient dort Licht oder
+Servos. Das spart die Steuerleitung zwischen beiden Fahrzeugen;
+beide brauchen weiterhin eine Versorgung.
+
+.Die gestrichelte Funkstrecke ersetzt das Steuerkabel zum Anhänger.
+image::v4-lkw-anhaenger.svg["Handsender per ELRS zum Master im Lkw, der per ESP-NOW zum Slave im Anhänger funkt"]
+
+*Auf der Werkbank:* Master und Slave brauchen passende Rollen,
+dieselbe Binding-Phrase und kompatible ESP-NOW-Firmware. Ein Master
+bedient bis zu drei RX-Slaves; über ESP-NOW stehen bis zu 16 RC-Kanäle
+zur Verfügung. Zuerst mit einem Slave die gewünschten Ausgänge testen.
+Dann in sicherem Zustand die Master-Verbindung unterbrechen und
+prüfen, ob der Anhänger in den vorgesehenen Failsafe wechselt.
+Geräteaufbau und Reichweite am fertigen Modell erproben.
+Siehe <<elrs.de.adoc#elrs-esp-now,CRSF über ESP-NOW>>
+und https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/ESP-NOW-Protokoll.adoc[ESP-NOW-Protokoll].
+
+=== 8. Vom PC aus steuern: die ESP-NOW-Bridge
+
+*Am Modell:* Ein Fahrstand am PC liefert die Steuerwerte. Eine
+USB-Bridge nimmt passende CRSF-Daten vom PC entgegen und funkt zu
+einem Master. Sie ist eine *Steuerquelle*, kein zusätzlicher
+Anhängerempfänger und kein Ersatz für eine Relaisstation.
+
+.Die Bridge kann einen RX-Master oder einen TX-Master als Gegenstelle verwenden.
+image::v4-pc-bridge.svg[Zwei Wege vom PC über USB-Bridge und ESP-NOW: direkt zum RX-Master oder über TX-Master und ELRS zum Empfänger]
+
+*Auf der Werkbank:* Mit einer CRSF-fähigen PC-Anwendung wie dem
+https://wimalopaan.github.io/CoreTx/[CoreTX-Web-Simulator] und einer
+einfachen Testfunktion beginnen. Bei einem TX-Master hat serielles
+CRSF Vorrang. Prüfen, welche Quelle im gewählten Aufbau tatsächlich
+steuert und was beim Abziehen des USB-Kabels passiert.
+Die Rollen, Voraussetzungen und Menüs stehen unter
+<<elrs.de.adoc#elrs-esp-bridge,USB/ESP-NOW-Bridge>>.
+
+=== 9. Wenn der ESP-NOW-Weg nicht reicht: CRSF-Relay
+
+*Am Modell:* Statt den ESP-NOW-Weg zu verlängern, baut man zwei
+ELRS-Funkstrecken auf. An der Relaisstation nimmt ein Empfänger die
+erste Strecke entgegen. Er ist *per CRSF-Kabel* mit dem Sendemodul
+für die zweite Strecke verbunden.
+
+.Zwei Funkstrecken, dazwischen ein Kabel an der Relaisstation.
+image::v4-crsf-relay.svg[Handsender funkt per ELRS zum Relais-Empfänger; CRSF-Kabel zum Relais-Sender; von dort per ELRS zum Modell]
+
+*Auf der Werkbank:* RX und TX des UARTs kreuzen, gemeinsame Masse
+und passende Baudrate prüfen. Die Relaisfunktion zählt nicht als
+zusätzlicher serieller Modus des Modell-Empfängers. Beide Funkstrecken
+einzeln und anschließend den gesamten Aufbau testen, auch den
+Failsafe beim Ausfall jeder Teilstrecke. Details stehen unter
+<<elrs.de.adoc#elrs-tx-relay,ELRS-Sender als CRSF-Relais>>.
+
+=== 10. Wenn 16 Kanäle nicht reichen: bis zu 32 Kanäle
+
+*Am Modell:* Ein Kran braucht neben Fahrantrieb und Lenkung weitere
+proportionale Funktionen für Ausleger, Winde und Stützen. Mehr
+RC-Kanäle sind etwas anderes als mehr Ein/Aus-Schaltbits.
+
+.Zusätzliche Kanäle helfen nur, wenn sie die gesamte Strecke bis zum Verbraucher passieren.
+image::v4-32-kanaele.svg[Kanäle 1 bis 16 und 17 bis 32 durch einen kompatiblen WM-Sender und WM-Empfänger; der Ausgang muss die zusätzlichen Kanäle ausgeben und das Zielgerät sie verstehen]
+
+[cols="1,3",options="header"]
+|===
+| Stelle | Was muss passen?
+| ELRS-Funkstrecke | WM-Sender und WM-Empfänger müssen *32ch Rate/4* unterstützen. Jeder Kanal erhält nur in jedem vierten Funkpaket einen neuen Wert.
+| ESP-NOW | Bleibt bei bis zu 16 RC-Kanälen. Nicht als Transport für CH17–32 einplanen.
+| Empfängerausgang | Serielles CRSF gibt standardmäßig nur CH1–16 aus. Für CH17–32 muss der erweiterte CRSF-Frame freigegeben sein und das Zielgerät muss ihn verstehen. Bei SUMD V3 die Reihenfolge der Kanalblöcke prüfen.
+| Endgerät | Ein Modul, das nur 16 Werte auswertet, verarbeitet nicht plötzlich 32. Ein Ausgangstest mit einem oberen Kanal macht sichtbar, ob die Zuordnung stimmt.
+|===
+
+Eine ausgefüllte Kanalliste ist beim Verdrahten hilfreicher als die
+reine Kanalzahl: etwa CH1 für Lenkung, CH2 für Fahren und CH17 für
+eine Kranfunktion. Die Ausgabe über CRSF, SUMD, SBUS oder PWM ist unter
+<<elrs.de.adoc#elrs-ch32,32-Kanal-Erweiterung für ELRS V4>> beschrieben.
+
+=== 11. Einen alten Handsender renovieren
+
+*Am Modell:* Das vertraute Sendergehäuse samt Knüppeln und Schaltern
+bleibt erhalten. Geeignete ExpressLRS-Empfängerhardware wird mit
+*WM-TX-Firmware* selbst zur Senderelektronik. Sie liest bis zu 16
+lokale Eingänge ein. Dafür braucht sie geeignete ADC-Pins für analoge
+Geber, passende Digitaleingänge für Schalter und ein vollständiges
+HF-Layout zum Senden.
+
+.Das alte Gehäuse und die Geber bleiben; die neue Platine übernimmt Eingänge und Funk.
+image::v4-senderumbau.svg["Knüppelpotis und Schalter im alten Sendergehäuse führen zur geeigneten ELRS-Platine mit WM-TX-Firmware, die per ELRS zum Modell funkt"]
+
+*Auf der Werkbank:* Vor dem Anschließen Gebertyp, Spannungen und
+Pinbelegung prüfen. Danach im CRSF-Menü *Analog Inputs / Gauge* jeden
+Geber über seinen ganzen Weg kalibrieren. Kanalreihenfolge,
+Mittelstellungen, Endlagen, Wirkrichtung und Failsafe vor dem ersten
+Fahrversuch ohne angetriebenes Modell prüfen. Einzelheiten stehen unter
+<<elrs.de.adoc#elrs-rxtx-analog,ELRS-Empfänger als TX-Modul mit direkten Analogeingängen>>.

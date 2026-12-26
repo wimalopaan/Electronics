@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" role="img" aria-labelledby="title">
+  <title id="title">Retrofit using the existing sticks and switches with WM TX firmware</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="258" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="20" y="22" width="424" height="216" rx="34" fill="#f1f5f9" stroke="#64748b"/>
+    <rect x="48" y="70" width="140" height="62" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <rect x="48" y="147" width="140" height="62" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <rect x="257" y="89" width="162" height="104" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="509" y="109" width="114" height="63" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M193 101H251M193 178H251"/><path d="M422 141H504" stroke-dasharray="5 4"/>
+    </g>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="18" font-weight="700">
+      <text x="232" y="54">Original radio case</text><text x="118" y="98">Stick pots</text><text x="118" y="176">Switches</text>
+      <text x="338" y="132">ELRS board</text><text x="566" y="146">Model RX</text>
+    </g>
+    <g font-size="15">
+      <text x="118" y="120">analogue</text><text x="118" y="198">digital</text><text x="338" y="156">WM TX firmware</text><text x="338" y="178">inputs + radio link</text>
+      <text x="467" y="130">ELRS</text>
+    </g>
+  </g>
+</svg>

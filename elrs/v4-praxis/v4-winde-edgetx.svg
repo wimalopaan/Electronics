@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 275" role="img" aria-labelledby="title">
+  <title id="title">EdgeTX: ein Geber, ein Input und zwei getrennte Richtungskanäle</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="273" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="20" y="100" width="116" height="60" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <rect x="173" y="100" width="106" height="60" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="323" y="44" width="127" height="66" rx="8" fill="#e0e7ff" stroke="#4338ca"/>
+    <rect x="323" y="150" width="127" height="66" rx="8" fill="#e0e7ff" stroke="#4338ca"/>
+    <rect x="487" y="44" width="133" height="66" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <rect x="487" y="150" width="133" height="66" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M141 130H167M284 122H300V77H317M284 138H300V183H317M455 77H481M455 183H481"/>
+    </g>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="17" font-weight="700">
+      <text x="78" y="126">Geber</text><text x="226" y="126">Input Wnd</text>
+      <text x="387" y="70">L01: Wnd &gt; +10</text><text x="387" y="176">L02: Wnd &lt; −10</text>
+      <text x="554" y="70">Mischer CH7</text><text x="554" y="176">Mischer CH8</text>
+    </g>
+    <g font-size="14">
+      <text x="78" y="146">Knüppel / Schalter</text><text x="226" y="146">ohne Trimmung</text>
+      <text x="387" y="93">Einholen</text><text x="387" y="199">Ausgeben</text>
+      <text x="554" y="93">Ausgang A → IN1</text><text x="554" y="199">Ausgang B → IN2</text>
+      <text x="320" y="248">Kein logischer Schalter aktiv → beide Kanäle auf Aus (−100)</text>
+    </g>
+  </g>
+</svg>

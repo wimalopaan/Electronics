@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 232" role="img" aria-labelledby="title">
+  <title id="title">On/Off and MultiSwitch: different commands, same wiring</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="230" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="38" y="51" width="244" height="50" rx="7" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="358" y="51" width="244" height="50" rx="7" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="185" y="150" width="270" height="65" rx="7" fill="#dcfce7" stroke="#15803d"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M160 105V124H240V145"/><path d="M480 105V124H400V145"/>
+    </g>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="19" font-weight="700">
+      <text x="160" y="36">Standard: On/Off</text><text x="480" y="36">WM: MultiSwitch</text>
+      <text x="320" y="177">Same LED circuit</text>
+    </g>
+    <g font-size="16">
+      <text x="160" y="82">RC channel value</text><text x="480" y="82">CRSF switch command</text>
+      <text x="320" y="199">Series resistor; driver if needed</text>
+    </g>
+  </g>
+</svg>

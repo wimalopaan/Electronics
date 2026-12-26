@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 254" role="img" aria-labelledby="title">
+  <title id="title">ULN2803 as a low-side load switch</title>
+  <rect x="1" y="1" width="638" height="252" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g fill="none" stroke="#334155" stroke-width="2.5">
+    <path d="M188 155H244M104 188V218H571M338 188V218"/>
+    <path d="M432 155H543V115M543 77V48H571" stroke="#c2410c"/>
+    <path d="M338 122V48H543" stroke="#c2410c" stroke-dasharray="6 4"/>
+  </g>
+  <g stroke-width="2">
+    <rect x="20" y="122" width="168" height="66" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="244" y="122" width="188" height="66" rx="8" fill="#ffedd5" stroke="#c2410c"/>
+    <rect x="482" y="77" width="122" height="38" rx="7" fill="#dcfce7" stroke="#15803d"/>
+  </g>
+  <circle cx="338" cy="218" r="4" fill="#334155"/><circle cx="543" cy="48" r="4" fill="#c2410c"/>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="19" font-weight="700">
+      <text x="104" y="151">ELRS receiver</text><text x="338" y="151">ULN2803</text><text x="543" y="102">Load</text>
+    </g>
+    <g font-size="15">
+      <text x="104" y="175">MultiSwitch output</text><text x="338" y="175">IN → driver → OUT</text>
+      <text x="420" y="34">COM for inductive loads</text><text x="582" y="42">Load +</text><text x="570" y="239">Load − / GND</text>
+      <text x="190" y="239">Common ground</text>
+    </g>
+  </g>
+</svg>

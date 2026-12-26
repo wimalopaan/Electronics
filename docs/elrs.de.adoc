@@ -24,6 +24,8 @@ Wilhelm Meier <wilhelm.wm.meier@googlemail.com>
 --
 ExpressLRS: Funktionen, Module, Empfänger und meine Änderungen (V3/V4).
 Eine Übersicht über die in V3 und V4 verfügbaren Funktionen finden Sie in der <<elrs-matrix>>.
+Der bebilderte Praxisleitfaden <<elrs-praxis.de.adoc#,ExpressLRS V4 im Funktionsmodellbau>>
+führt von der ersten LED bis zum Senderumbau, ohne Build-Anleitung.
 --
 
 toc::[]

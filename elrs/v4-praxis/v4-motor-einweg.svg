@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" role="img" aria-labelledby="title">
+  <title id="title">Einwegmotor mit 10-kHz-PWM und Leistungsstufe</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="228" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="20" y="42" width="166" height="72" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="239" y="42" width="162" height="72" rx="8" fill="#ffedd5" stroke="#c2410c"/>
+    <rect x="454" y="42" width="166" height="72" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <rect x="239" y="165" width="162" height="42" rx="8" fill="#fff7ed" stroke="#c2410c"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M192 78H232" stroke="#2563eb"/>
+      <path d="M407 78H447" stroke="#c2410c"/>
+      <path d="M320 159V121" stroke="#c2410c"/>
+    </g>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="20" font-weight="700">
+      <text x="103" y="74">ELRS-Empfänger</text><text x="320" y="74">Leistungsstufe</text><text x="537" y="74">Pumpe / Lüfter</text>
+    </g>
+    <g font-size="16">
+      <text x="103" y="98">10kHzDuty</text><text x="320" y="98">z. B. MOSFET</text><text x="537" y="98">eine Drehrichtung</text>
+      <text x="320" y="192">Motorversorgung</text>
+      <text x="490" y="146" fill="#9a3412">Orange: Motorstrom</text>
+    </g>
+  </g>
+</svg>

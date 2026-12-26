@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 274" role="img" aria-labelledby="title">
+  <title id="title">USB- und ESP-NOW-Bridge mit RX- oder TX-Master</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="272" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="24" y="103" width="104" height="63" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <rect x="186" y="103" width="134" height="63" rx="8" fill="#e0e7ff" stroke="#4338ca"/>
+    <rect x="475" y="35" width="141" height="64" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <rect x="475" y="153" width="141" height="43" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="475" y="223" width="141" height="34" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M133 135H180"/>
+      <path d="M326 122H376V67H468M326 148H376V175H468" stroke-dasharray="5 4"/>
+      <path d="M545 199V220"/>
+    </g>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="18" font-weight="700">
+      <text x="76" y="132">PC</text><text x="253" y="132">Bridge</text><text x="545" y="63">RX-Master</text><text x="545" y="181">TX-Master</text>
+    </g>
+    <g font-size="15">
+      <text x="76" y="154">Fahrstand</text><text x="253" y="154">USB / ESP-NOW</text><text x="156" y="126">USB</text>
+      <text x="423" y="58">ESP-NOW</text><text x="423" y="165">ESP-NOW</text><text x="545" y="85">bereits im Modell</text>
+      <text x="580" y="215">ELRS</text><text x="545" y="245">Modell-RX</text>
+    </g>
+  </g>
+</svg>

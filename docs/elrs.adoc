@@ -19,6 +19,8 @@ Wilhelm Meier <wilhelm.wm.meier@googlemail.com>
 --
 ExpressLRS: features, modules, receivers and my modifications (V3/V4).
 See the <<elrs-matrix>> for an overview of what is available in V3 and V4.
+The illustrated guide <<elrs-praxis.adoc#,ExpressLRS V4 for functional RC models>>
+takes you from your first LED to a transmitter retrofit without build instructions.
 --
 
 toc::[]

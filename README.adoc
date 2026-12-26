@@ -84,6 +84,7 @@ The content of this page is split into the following documents. The <<detailed_t
 | <<docs/elrs.adoc#,ExpressLRS>>
 | ExpressLRS: features, modules, receivers and my modifications (V3/V4):
 
+* <<docs/elrs-praxis.adoc#,ExpressLRS V4 for functional RC models – illustrated practical guide>>
 * <<docs/elrs.adoc#_expresslrs_for_short_range_radio_control,ExpressLRS for short range radio control>>
 * <<docs/elrs.adoc#_expresslrs_modules_and_receivers,ExpressLRS: modules and receivers>>
 * <<docs/elrs.adoc#_multiple_elrs_receivers_bound_to_one_elrs_module,Multiple ELRS-receivers bound to one ELRS-module>>
@@ -334,6 +335,7 @@ On https://schiffsmodell.blogspot.com/p/grundlagen-zu-opentx.html[Holger Meyer] 
 *** [[_setting_up_gitpod_not_recommended]]<<docs/building.adoc#_setting_up_gitpod_not_recommended,Setting up `gitpod` (not recommended)>>
 *** [[compiling_edgetx]]<<docs/building.adoc#compiling_edgetx,Compiling EdgeTx>>
 * [[elrs]]<<docs/elrs.adoc#,ExpressLRS>>
+** <<docs/elrs-praxis.adoc#,ExpressLRS V4 for functional RC models>>
 ** [[_expresslrs_for_short_range_radio_control]][[elrs_feat]][[elrs_func]]<<docs/elrs.adoc#_expresslrs_for_short_range_radio_control,ExpressLRS for short range radio control>>
 ** [[crsf_sw]]<<docs/protocols.adoc#crsf_sw,Proposal for the CRSF protocol>>
 *** [[crsf-frame]]<<docs/protocols.adoc#crsf-frame,Frame structure>>

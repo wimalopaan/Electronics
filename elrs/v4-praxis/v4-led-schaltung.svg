@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 334" role="img" aria-labelledby="title">
+  <title id="title">LED-Schaltungen: N-MOSFET oder ein Kanal des ULN2803A</title>
+  <rect x="1" y="1" width="638" height="332" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <path d="M320 16V288" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="461" y="160" width="129" height="84" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+  <g fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 273H290M345 273H610"/>
+    <path d="M28 198H84M345 198H461M84 198V209m0 42V273"/>
+    <path d="M84 198h35m42 0h33m0-17v34M205 183v9m0 5v4m0 5v8M205 185h12v-49m-12 75h12v62m-12-74h12v12"/>
+    <path d="M550 244v29M590 198h22"/>
+    <rect x="119" y="192" width="42" height="12"/>
+    <rect x="78" y="209" width="12" height="42"/>
+    <g fill="#f8fafc">
+      <circle cx="28" cy="273" r="3"/><circle cx="290" cy="273" r="3"/>
+      <circle cx="345" cy="273" r="3"/><circle cx="610" cy="273" r="3"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M217 52v12m0 29v12m-10 19h20m-10 0v12"/>
+    <path d="M550 52v12m0 29v12m-10 19h20m-10 0v36"/>
+    <rect x="211" y="64" width="12" height="29"/><rect x="544" y="64" width="12" height="29"/>
+    <path d="M207 105h20l-10 18Zm333 0h20l-10 18Z" fill="#ffedd5"/>
+    <path d="m229 111 11-9m-5 0h5v5m-8 14 11-9m-5 0h5v5m319-6 11-9m-5 0h5v5m-8 14 11-9m-5 0h5v5"/>
+  </g>
+  <g fill="#334155"><circle cx="84" cy="198" r="3"/><circle cx="84" cy="273" r="3"/><circle cx="217" cy="273" r="3"/><circle cx="550" cy="273" r="3"/></g>
+  <g font-family="system-ui,sans-serif" fill="#0f172a" font-size="14">
+    <g font-size="19" font-weight="700" text-anchor="middle">
+      <text x="160" y="29">Einzeltransistor</text><text x="480" y="29">ULN2803A</text>
+    </g>
+    <text x="228" y="57">+ Last</text><text x="561" y="57">+ Last</text>
+    <text x="232" y="84">R LED</text><text x="565" y="84">R LED</text>
+    <text x="234" y="135">LED</text><text x="566" y="135">LED</text>
+    <text x="28" y="189">RX PWM</text><text x="345" y="189">RX PWM</text>
+    <text x="118" y="184">100 Ω</text><text x="98" y="237">47 kΩ</text>
+    <text x="189" y="225">G</text><text x="207" y="170">D</text><text x="207" y="245">S</text>
+    <text x="226" y="225">N-MOSFET</text>
+    <text x="471" y="187">IN1</text><text x="535" y="179">OUT1</text>
+    <text x="546" y="213">COM</text>
+    <text x="598" y="187">offen</text><text x="536" y="236">GND</text>
+    <text x="28" y="294">RX GND</text><text x="345" y="294">RX GND</text>
+    <text x="290" y="294" text-anchor="end">− Last</text><text x="610" y="294" text-anchor="end">− Last</text>
+  </g>
+  <text x="320" y="319" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#475569">Jeweils eine Variante aufbauen · RX und Last teilen sich GND</text>
+</svg>

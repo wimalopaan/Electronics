@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 205" role="img" aria-labelledby="title">
+  <title id="title">Two ELRS radio links through a CRSF relay station</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="203" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="153" y="26" width="334" height="153" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <g stroke-width="2">
+    <rect x="18" y="100" width="111" height="52" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <rect x="171" y="100" width="93" height="52" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="376" y="100" width="93" height="52" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="511" y="100" width="111" height="52" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M117 97Q147 51 181 97M457 97Q490 51 523 97" stroke-dasharray="5 4"/>
+      <path d="M269 127H370"/>
+    </g>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <text x="320" y="56" font-size="20" font-weight="700">Relay station</text>
+    <g font-size="16">
+      <text x="74" y="132">Handheld radio</text><text x="217" y="132">Relay RX</text><text x="423" y="132">Relay TX</text><text x="566" y="132">Model RX</text>
+      <text x="148" y="67">ELRS</text><text x="490" y="67">ELRS</text><text x="320" y="118">CRSF cable</text>
+    </g>
+  </g>
+</svg>

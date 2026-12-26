@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" role="img" aria-labelledby="title">
+  <title id="title">Zugmaschine und Anhänger mit ESP-NOW</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="248" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <path d="M25 201H615" stroke="#cbd5e1" stroke-width="2"/>
+  <g stroke-width="2">
+    <rect x="39" y="103" width="92" height="67" rx="12" fill="#e2e8f0" stroke="#64748b"/>
+    <path d="M53 103V81" stroke="#64748b"/>
+    <path d="M212 174V110H255V90H341L361 121V174Z" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="449" y="106" width="157" height="68" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <path d="M362 169H448" stroke="#94a3b8"/>
+    <path d="M136 132Q172 92 206 132" fill="none" stroke="#334155" marker-end="url(#arrow)"/>
+    <path d="M354 109Q402 59 448 109" fill="none" stroke="#334155" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  </g>
+  <g fill="#334155">
+    <circle cx="240" cy="185" r="15"/><circle cx="335" cy="185" r="15"/>
+    <circle cx="484" cy="185" r="15"/><circle cx="576" cy="185" r="15"/>
+    <circle cx="69" cy="131" r="6"/><circle cx="101" cy="131" r="6"/>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="19" font-weight="700"><text x="287" y="146">RX-Master</text><text x="528" y="137">RX-Slave</text></g>
+    <g font-size="15">
+      <text x="85" y="221">Handsender</text><text x="172" y="98">ELRS</text><text x="399" y="71">ESP-NOW</text>
+      <text x="287" y="221">Zugmaschine</text><text x="528" y="159">Licht und Servos</text><text x="528" y="221">Anhänger</text>
+    </g>
+  </g>
+</svg>

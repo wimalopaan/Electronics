@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" role="img" aria-labelledby="title">
+  <title id="title">Two 10 kHz PWM outputs control the MP6513 H-bridge</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="248" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="22" y="48" width="167" height="120" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="302" y="48" width="153" height="120" rx="8" fill="#ffedd5" stroke="#c2410c"/>
+    <rect x="510" y="68" width="110" height="84" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <rect x="294" y="203" width="169" height="29" rx="6" fill="#fff7ed" stroke="#c2410c"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M194 100H295M194 137H295"/>
+      <path d="M461 94H503M461 128H503"/>
+      <path d="M378 198V175" stroke="#c2410c"/>
+    </g>
+    <path d="M105 168V185H343V168" fill="none" stroke="#64748b"/>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="18" font-weight="700">
+      <text x="105" y="77">ELRS receiver</text><text x="378" y="77">MP6513</text><text x="565" y="104">Winch</text>
+    </g>
+    <g font-size="15">
+      <text x="105" y="105">A · CH7</text><text x="105" y="142">B · CH8</text>
+      <text x="246" y="91">10kHzDuty</text><text x="246" y="128">10kHzDuty</text>
+      <text x="327" y="105">IN1</text><text x="327" y="142">IN2</text>
+      <text x="425" y="99">OUT1</text><text x="425" y="133">OUT2</text>
+      <text x="565" y="128">DC motor</text><text x="212" y="205">Common ground</text>
+      <text x="378" y="223">Motor supply</text>
+    </g>
+  </g>
+</svg>

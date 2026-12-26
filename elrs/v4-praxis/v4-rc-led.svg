@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-labelledby="title">
+  <title id="title">Positionslicht mit Standard-ELRS und 10-kHz-PWM</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="218" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="20" y="63" width="166" height="76" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="239" y="63" width="162" height="76" rx="8" fill="#ffedd5" stroke="#c2410c"/>
+    <rect x="454" y="63" width="166" height="76" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M192 101H232"/>
+      <path d="M407 101H447"/>
+    </g>
+    <path d="M103 139V177H447M320 139V177" fill="none" stroke="#475569"/>
+    <circle cx="320" cy="177" r="3.5" fill="#475569"/>
+    <circle cx="447" cy="177" r="3.5" fill="#f8fafc" stroke="#475569"/>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="20" font-weight="700">
+      <text x="103" y="99">ELRS-Empfänger</text><text x="320" y="99">Schaltstufe</text><text x="537" y="99">Positionslicht</text>
+    </g>
+    <g font-size="16">
+      <text x="103" y="123">10kHzDuty</text><text x="320" y="123">Transistortreiber</text><text x="537" y="123">LED + Vorwiderstand</text>
+      <text x="320" y="203">Gemeinsame Masse (GND)</text>
+      <text x="459" y="182" text-anchor="start">− Lastversorgung</text>
+    </g>
+  </g>
+</svg>

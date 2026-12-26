@@ -91,6 +91,7 @@ Der Inhalt dieser Seite ist auf die folgenden Dokumente verteilt. Das <<detailed
 | <<docs/elrs.de.adoc#,ExpressLRS>>
 | ExpressLRS: Funktionen, Module, Empfänger und meine Modifikationen (V3/V4):
 
+* <<docs/elrs-praxis.de.adoc#,ExpressLRS V4 im Funktionsmodellbau – bebilderter Praxisleitfaden>>
 * <<docs/elrs.de.adoc#_expresslrs_for_short_range_radio_control,ExpressLRS für Fernsteuerungen auf kurze Distanz>>
 * <<docs/elrs.de.adoc#_expresslrs_modules_and_receivers,ExpressLRS: Module und Empfänger>>
 * <<docs/elrs.de.adoc#_multiple_elrs_receivers_bound_to_one_elrs_module,Mehrere ELRS-Empfänger an ein ELRS-Modul binden>>
@@ -345,6 +346,7 @@ Bei https://schiffsmodell.blogspot.com/p/grundlagen-zu-opentx.html[Holger Meyer]
 *** [[_setting_up_gitpod_not_recommended]]<<docs/building.de.adoc#_setting_up_gitpod_not_recommended,`gitpod` einrichten (nicht empfohlen)>>
 *** [[compiling_edgetx]]<<docs/building.de.adoc#compiling_edgetx,EdgeTx kompilieren>>
 * [[elrs]]<<docs/elrs.de.adoc#,ExpressLRS>>
+** <<docs/elrs-praxis.de.adoc#,ExpressLRS V4 im Funktionsmodellbau>>
 ** [[_expresslrs_for_short_range_radio_control]][[elrs_feat]][[elrs_func]]<<docs/elrs.de.adoc#_expresslrs_for_short_range_radio_control,ExpressLRS für Fernsteuerungen auf kurze Distanz>>
 ** [[crsf_sw]]<<docs/protocols.de.adoc#crsf_sw,Vorschlag für das CRSF-Protokoll>>
 *** [[crsf-frame]]<<docs/protocols.de.adoc#crsf-frame,Frame-Aufbau>>

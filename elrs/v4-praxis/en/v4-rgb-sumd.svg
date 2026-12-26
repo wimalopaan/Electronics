@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 228" role="img" aria-labelledby="title">
+  <title id="title">RGB LEDs and SUMD V3 sound module connected to the receiver</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="226" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="24" y="77" width="185" height="74" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="444" y="22" width="172" height="76" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <rect x="444" y="130" width="172" height="76" rx="8" fill="#ffedd5" stroke="#c2410c"/>
+    <g fill="none" stroke="#334155" marker-end="url(#arrow)">
+      <path d="M215 104H247V70H438"/><path d="M215 124H247V177H438"/>
+    </g>
+  </g>
+  <circle cx="500" cy="72" r="9" fill="#dc2626"/><circle cx="530" cy="72" r="9" fill="#16a34a"/><circle cx="560" cy="72" r="9" fill="#2563eb"/>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="19" font-weight="700">
+      <text x="117" y="112">WM receiver</text><text x="530" y="50">RGB LEDs</text><text x="530" y="163">Sound module</text>
+    </g>
+    <g font-size="15">
+      <text x="117" y="135">two signal paths</text><text x="341" y="61">RGB data</text><text x="341" y="161">SUMD V3</text>
+      <text x="341" y="200">channels + switch bits</text><text x="530" y="187">e.g. USM-RC-3</text>
+    </g>
+  </g>
+</svg>

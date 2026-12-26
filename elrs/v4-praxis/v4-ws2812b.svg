@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" role="img" aria-labelledby="title">
+  <title id="title">WS2812B-Kette am BETAFPV SuperP: serielle Daten und parallele Versorgung</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="638" height="228" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="20" y="75" width="174" height="80" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="271" y="75" width="125" height="80" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <rect x="467" y="75" width="125" height="80" rx="8" fill="#dcfce7" stroke="#15803d"/>
+    <g fill="none" stroke="#2563eb" marker-end="url(#arrow)">
+      <path d="M194 130H266"/><path d="M396 130H462"/><path d="M592 130H623"/>
+    </g>
+    <path d="M334 75V43H607M529 75V43" fill="none" stroke="#c2410c"/>
+    <path d="M106 155V190H607M334 155V190M529 155V190" fill="none" stroke="#475569"/>
+    <circle cx="607" cy="43" r="3.5" fill="#f8fafc" stroke="#c2410c"/>
+    <circle cx="607" cy="190" r="3.5" fill="#f8fafc" stroke="#475569"/>
+  </g>
+  <circle cx="529" cy="43" r="3.5" fill="#c2410c"/>
+  <g fill="#475569"><circle cx="334" cy="190" r="3.5"/><circle cx="529" cy="190" r="3.5"/></g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="17" font-weight="700">
+      <text x="107" y="104">BETAFPV SuperP</text><text x="334" y="104">WS2812B 1</text><text x="529" y="104">WS2812B 2</text>
+    </g>
+    <g font-size="14">
+      <text x="107" y="135">RGB-Datenausgang</text>
+      <text x="293" y="135">DIN</text><text x="368" y="135">DOUT</text>
+      <text x="490" y="135">DIN</text><text x="563" y="135">DOUT</text>
+      <text x="580" y="31" fill="#9a3412">+5 V LEDs</text>
+      <text x="540" y="214">GND / − LED-Versorgung</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,326 @@
+= ExpressLRS V4 for Functional RC Models
+:lang: en
+:toc:
+:toclevels: 2
+:imagesdir: ../elrs/v4-praxis/en
+
+*English* | <<elrs-praxis.de.adoc#,Deutsch>>
+
+<<../README.adoc#,RC Electronics>> / <<elrs.adoc#,ExpressLRS>> / V4 for functional RC models
+
+A marker light on a truck, a winch on a recovery vehicle or a dedicated
+receiver in a trailer: this guide follows the signal from the control on
+your radio to the function on your model. The diagrams show the wiring
+principles, not the pinout of a specific board.
+
+Part I uses *stock ExpressLRS* and a receiver with suitable PWM outputs.
+Part II covers only this fork's *WM extensions for ExpressLRS V4*.
+Not every board or WM firmware variant supports all the functions shown.
+See the <<elrs.adoc#elrs-mods-v4,technical V4 documentation>> for pin
+assignments, build settings and flashing.
+
+== Part I: No ELRS modifications needed
+
+=== First: Switch an LED without PWM
+
+*On the model:* For simple on/off control, open *Output Mapping* on the
+receiver and set *Output Mode* to *On/Off* for the selected *Output Ch*.
+Use *Input Ch* to assign a free RC channel. With inversion disabled, a
+channel value below centre gives a steady low level and a value above
+centre gives a steady high level. This is neither a servo pulse train
+nor a 10 kHz signal.
+
+.A switch on the radio sets a steady logic level on the receiver.
+image::v4-on-off.svg[An EdgeTX two-position switch sets an RC channel; the ExpressLRS On/Off output goes low or high]
+
+*In EdgeTX:* Use a two-position switch as the mix source for a free
+channel that the radio link carries. In the channel monitor, check that
+the two positions fall on opposite sides of centre. Set the receiver
+failsafe to *Set Pos* with the tested off value. You can connect the
+LED using either driver in the next example. Connect it directly to
+the pin only if the logic voltage and permissible pin current are
+known, and use a series resistor even then.
+
+=== 1. Switch an LED with 10 kHz PWM
+
+*On the model:* A radio switch controls a marker light. The 10 kHz
+output controls a transistor driver suited to the receiver's logic
+level. The driver switches the current through the LED and its series
+resistor. The receiver and driver share a ground.
+
+.The PWM output controls the driver for the marker light.
+image::v4-rc-led.svg[The PWM signal goes to the driver; a separate ground line connects the receiver and driver to load negative]
+
+.Two circuits: a single N-channel MOSFET or one channel of a ULN2803A.
+image::v4-led-schaltung.svg[The LED and series resistor connect from load positive to the MOSFET drain or ULN2803A OUT1; the lower rail connects receiver and driver ground to load negative]
+
+*Wiring:* Connect the LED anode to supply positive through the series
+resistor and the cathode to the switched output. With a 5 V supply and
+a red LED with about 2 V forward voltage, 1 kΩ is a starting point for
+a few milliamps. Allow for the Darlington voltage drop when using the
+ULN2803A. Leave `COM` open for this non-inductive load.
+
+*On the receiver:* Set *Output Mode* to *10kHzDuty*, unlike the first
+example. The frequency stays at 10 kHz and the RC channel changes the
+duty cycle, allowing intermediate brightness levels.
+
+*In EdgeTX:* Under *Mixes*, pick a free channel carried by your selected
+channel mode, such as CH7. Set a two-position switch as its source.
+Check the two values in the channel monitor. On the model, verify that
+0% duty turns the LED off and 100% turns it on. To dim the LED, use a
+knob instead of a switch.
+
+=== 2. Run a motor in one direction
+
+*On the model:* A pump or fan only runs in one direction. For a small
+brushed motor, use the 10 kHz output to drive a suitable PWM power
+stage, such as a logic-level MOSFET with a flyback diode across the
+motor. The motor current comes from the load supply, not the signal
+pin. The receiver and driver share a ground.
+
+.The 10 kHz duty cycle controls the driver; motor current follows a separate path.
+image::v4-motor-einweg.svg[The receiver sends 10 kHz PWM to a power stage; the motor supply feeds the pump through the power stage]
+
+.Two circuits for a small brushed motor running in one direction.
+image::v4-motor-schaltung.svg[MOSFET with an external flyback diode across the motor or ULN2803A using its internal diode with COM connected to motor positive]
+
+*Wiring:* With the N-channel MOSFET, wire the external flyback diode
+across the motor with its *cathode to motor positive*. With the
+ULN2803A, wire the motor between motor positive and `OUT1`, and connect
+`COM` to motor positive so the internal diode can conduct. Size the
+driver, protection and supply for startup and stall current. Use the
+ULN2803A only for a sufficiently small motor: check input drive at the
+actual receiver voltage, voltage drop and heating. Choose a logic-level
+MOSFET by its specified on-resistance at the actual gate voltage, not
+by its threshold voltage.
+
+*In EdgeTX:* Mix a two-position switch for on/off or a knob for speed
+control to a free channel. Set the receiver output to *10kHzDuty*;
+0% duty means *stop*. Set the receiver failsafe to the off value rather
+than holding the last command. With no load, verify that the motor
+stays off or stops at power-up and when the radio link is lost.
+
+=== 3. Run a winch in both directions
+
+*On the model:* The winch reels in, stops or pays out. This setup uses
+*two separate ELRS receiver outputs*, both set to *10kHzDuty*. Output A
+drives `IN1` on the MP6513 H-bridge and output B drives `IN2`. Only the
+input for the desired direction receives PWM; the other stays low.
+To stop, *both* outputs go low (0% duty). The bridge no longer drives
+the motor; this does not replace a mechanical holding brake. No servo
+pulse decoder is needed.
+
+.Two receiver outputs drive the H-bridge inputs separately.
+image::v4-winde-mp6513.svg[Two 10 kHz receiver PWM outputs feed IN1 and IN2; the MP6513 drives the winch and has its own motor supply]
+
+*In EdgeTX:* This example uses a fixed speed and a deadband around
+centre. CH7 and CH8 are examples: both must be free and transmitted in
+the selected ELRS channel mode.
+
+.One control splits into two directions inside EdgeTX.
+image::v4-winde-edgetx.svg[A self-centring stick or three-position switch feeds the winch input; two logical switches activate separate channel mixes and receiver outputs]
+
+. Under *Inputs*, add `Wnd` with a self-centring stick or three-position
+  switch as the source, 100% weight and trim disabled.
+. Under *Logical Switches*, use the same input for `L01: a>x, Wnd, +10`
+  (*reel in*) and `L02: a<x, Wnd, −10` (*pay out*). The conditions are
+  mutually exclusive. Both switches are off within the deadband. Leave
+  delay and slow disabled on both mixes.
+. Under *Mixes*, give each channel an always-active `MAX` line with
+  `−100%` weight for *off*. Below it, add `MAX` with `+100%` weight and
+  multiplex set to *Replace*. Activate the second line on CH7 with `L01`
+  and on CH8 with `L02`. Map CH7 to receiver output A and CH8 to output B,
+  with neither output inverted.
+
+[cols="2,2,2",options="header"]
+|===
+| Control position | CH7 / A → IN1 | CH8 / B → IN2
+| Reel in | `+100` → active | `−100` → low
+| Centre / stop | `−100` → low | `−100` → low
+| Pay out | `−100` → low | `+100` → active
+|===
+
+For an initial lower-power test, give the active `MAX` line `0%` weight:
+a channel value of `0` produces about 50% duty on that output. The
+*centre control position* must still set both channels to `−100`.
+
+*On the bench:* The receiver and driver need a common ground. Check
+logic levels, supply voltage, startup and stall current, and cooling.
+For both outputs use *Failsafe → Set Pos* with the measured off value,
+not *Last Pos*. Before connecting the motor, verify in the channel
+monitor and if possible at the receiver pins that the two directions
+are never active simultaneously. Then test stop, a direction change
+through centre and link loss without a load on the winch line.
+
+== Part II: WM extensions for ExpressLRS V4
+
+=== 4. Switch the same LED with the integrated MultiSwitch
+
+*On the model:* The marker light uses the same wiring as *On/Off*.
+In either mode a small LED with a series resistor can connect to a
+suitable pin; higher-current loads need a driver in both modes.
+The difference is what controls the pin: *On/Off* uses an RC channel
+value, while the integrated *MultiSwitch* uses a CRSF switch command.
+The MultiSwitch can also group outputs or trigger flashing patterns.
+
+.Different switch commands, identical wiring at the receiver output.
+image::v4-multiswitch.svg[An RC channel controls On/Off; a CRSF switch command controls MultiSwitch; both use the same LED circuit]
+
+*On the bench:* Set a suitable unused output to *MultiSwitch* under
+*Output Mapping*, reboot and try *Output Test* first. Only connect a
+small LED and its series resistor directly if the pin voltage and
+permissible current are known. Use a suitable EdgeTX widget or script
+to send CRSF switch commands. An ordinary channel mix does not send
+this command. See <<elrs.adoc#elrs-wm-multiswitch,Integrated MultiSwitch>>
+for pin assignments, switch addresses and failsafe.
+
+=== 5. Switch larger loads with a ULN2803
+
+*On the model:* The same MultiSwitch command now operates several
+lights or a suitable relay. The receiver supplies only the control
+signal; the ULN2803 switches the low side of the load to ground.
+
+.One driver channel is shown; additional channels work the same way.
+image::v4-uln2803.svg[The MultiSwitch output goes to the ULN2803 input; the load connects from supply positive to the driver output; receiver and driver share ground]
+
+*On the bench:* The receiver, driver and load supply share a ground.
+Check whether the receiver logic level drives the chosen part
+reliably at the intended load. Check per-channel current, simultaneous
+loads, voltage drop and heating. LEDs still need current limiting.
+For inductive loads such as relays, connect `COM` to load positive
+to use the internal flyback diodes, as specified in the datasheet.
+
+=== 6. Use separate paths for RGB lights and sound
+
+*On the model:* An RGB strip changes colour while a sound module plays
+a reversing warning. These are separate signal paths: the receiver
+drives supported addressable LEDs itself, while *SUMD V3* sends data to
+an external module.
+
+.The receiver drives the RGB chain; SUMD V3 goes to the sound module.
+image::v4-rgb-sumd.svg[Two separate paths: RGB data to the LED strip and SUMD V3 to the light and sound module]
+
+*RGB lights:* For example, connect a WS2812B chain to the RGB data
+output on a *BETAFPV SuperP 14CH*. Data goes to `DIN` on the first LED,
+then from each `DOUT` to the next `DIN`. The receiver and LED supply
+need a common ground. Use a suitable level shifter with 3.3 V data and
+5 V LEDs.
+
+.WS2812B chain on a BETAFPV SuperP: serial data and parallel power.
+image::v4-ws2812b.svg[RGB data goes to the first DIN and continues from DOUT to the next DIN; both LEDs share a 5 V supply and ground with the receiver]
+
+The logical *RGB switch addresses* are `248`–`255`, starting with `248`
+for the first group. Use the
+<<multiswitch.adoc#msw_widget,EdgeTX MultiSwitch widget>> to switch the
+LEDs and set their colours. List the LED chain in the
+<<elrs.adoc#elrs_pwm_msw,receiver hardware profile>>; the first
+configured status LED remains reserved for receiver status.
+
+*SUMD V3 and its MultiSwitch:* According to the manufacturer, the
+link:https://www.beier-electronic.de/modellbau/produkte/usm-rc-3/usm-rc-3.php[BEIER USM-RC-3]
+reads up to 16 SUMD3 channels. Start by testing one proportional
+channel, for example for engine sound. The WM extension can also convey
+*up to 64 switch states in eight groups of eight* over SUMD V3. Unlike
+chapter 4, these bits do not switch a pin on the receiver. Whether and
+how many switch bits are recognised depends on the module's firmware
+and configuration. SUMD3 support alone does not guarantee that all 64
+are usable. Test one switch function on the module first.
+
+*Address in the EdgeTX MultiSwitch widget:* Use *240* for the first
+group of eight, *241* for the second and so on up to *247* for the
+eighth group. For example, *240*, switch 1, sets the first SUMD V3
+switch bit. This is a logical *switch address*, not a CRSF device
+address. Addresses `240`–`247` are reserved for SUMD V3 and must not
+be used for local MultiSwitch outputs from chapter 4.
+
+See <<elrs.adoc#elrs_sumdv3,SUMD V3 and MultiSwitch>> for SUMD channel order.
+
+=== 7. Link a truck and trailer over ESP-NOW
+
+*On the model:* The handheld radio uses ELRS to reach the truck.
+The truck's *master* receiver sends control data over ESP-NOW to the
+*slave* in the trailer, which operates its lights or servos. This
+removes the control cable between the vehicles; both still need power.
+
+.The dashed wireless link replaces the trailer's control cable.
+image::v4-lkw-anhaenger.svg[The handheld radio uses ELRS to reach the truck's master; the master uses ESP-NOW to reach the trailer's slave]
+
+*On the bench:* The master and slave require compatible roles,
+firmware and the same binding phrase. A master serves up to three
+RX slaves; ESP-NOW carries up to 16 RC channels. Start by testing
+the outputs with one slave. Then interrupt the master link safely and
+check the trailer failsafe. Test installation and range on the
+completed model. See <<elrs.adoc#elrs-esp-now,CRSF over ESP-NOW>>
+and the https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/ESP-NOW-Protokoll.adoc[ESP-NOW protocol reference].
+
+=== 8. Drive from a PC with the ESP-NOW bridge
+
+*On the model:* A PC driving station supplies the controls. A USB
+bridge receives CRSF data from the PC and sends it wirelessly to a
+master. It is an *input source*, not a spare trailer receiver or a
+substitute for a relay station.
+
+.The bridge can use either an RX master or a TX master.
+image::v4-pc-bridge.svg[Two paths from the PC through a USB bridge and ESP-NOW: directly to an RX master or through a TX master and ELRS to the receiver]
+
+*On the bench:* Start with a CRSF-capable PC application such as the
+https://wimalopaan.github.io/CoreTx/[CoreTX web simulator] and a simple
+test function. On a TX master, serial CRSF takes priority. Check which
+source controls your setup and what happens when the USB cable is
+unplugged. See <<elrs.adoc#elrs-esp-bridge,USB/ESP-NOW bridge>> for
+roles, requirements and menus.
+
+=== 9. When ESP-NOW range is not enough: CRSF relay
+
+*On the model:* Instead of trying to extend the ESP-NOW path, use two
+ELRS radio links. The relay's receiver handles the first link and
+connects by *CRSF cable* to the transmitter for the second link.
+
+.Two wireless links with a wired connection at the relay station.
+image::v4-crsf-relay.svg[The radio sends ELRS to the relay receiver; a CRSF cable leads to the relay transmitter; ELRS continues to the model]
+
+*On the bench:* Cross UART RX and TX, share ground and check the baud
+rate. The relay is not a serial output mode on the model's receiver.
+Test each link separately, then the complete setup including failsafe
+when either link is lost. See
+<<elrs.adoc#elrs-tx-relay,ELRS transmitter as a CRSF relay>>.
+
+=== 10. When 16 channels are not enough: up to 32
+
+*On the model:* A crane needs more proportional controls for the boom,
+winch and outriggers in addition to driving and steering. Extra RC
+channels are not the same as extra on/off switch bits.
+
+.Extra channels only help if they reach the device that uses them.
+image::v4-32-kanaele.svg[Channels 1 to 16 and 17 to 32 travel through a compatible WM transmitter and receiver; the output and destination must also support the extra channels]
+
+[cols="1,3",options="header"]
+|===
+| Stage | What needs to match?
+| ELRS radio link | Both WM transmitter and receiver must support *32ch Rate/4*. Each channel gets a new value only every fourth radio packet.
+| ESP-NOW | Still carries up to 16 RC channels. Do not plan to send CH17–32 over this link.
+| Receiver output | Serial CRSF sends CH1–16 by default. For CH17–32, enable the extended CRSF frame and verify that the destination understands it. For SUMD V3, check the order of channel blocks.
+| Destination | A device that reads 16 values will not suddenly read 32. Test an upper channel on the actual output to check the mapping.
+|===
+
+A filled-in channel list helps more than the number alone: for example,
+CH1 for steering, CH2 for driving and CH17 for a crane function. See
+<<elrs.adoc#elrs-ch32,32-channel extension for ELRS V4>> for CRSF, SUMD,
+SBUS and PWM output.
+
+=== 11. Retrofit an old handheld transmitter
+
+*On the model:* Keep the familiar case, sticks and switches. Suitable
+ExpressLRS receiver hardware running *WM TX firmware* becomes the
+transmitter electronics. It reads up to 16 local inputs. It needs
+suitable ADC pins for analogue controls, digital inputs for switches
+and a complete RF layout for transmission.
+
+.Keep the case and controls; the new board handles the inputs and radio link.
+image::v4-senderumbau.svg[Sticks and switches in the old radio case connect to a suitable ELRS board with WM TX firmware; the board transmits ELRS to the model]
+
+*On the bench:* Check control type, voltages and pin assignments before
+wiring. In the CRSF menu *Analog Inputs / Gauge*, calibrate each
+control across its full travel. Check channel order, centre positions,
+endpoints, direction and failsafe before the first powered test on the
+model. See <<elrs.adoc#elrs-rxtx-analog,ELRS receiver as a TX module with local analogue inputs>>.

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 206" role="img" aria-labelledby="title">
+  <title id="title">Stock ELRS in On/Off mode: steady logic level instead of PWM</title>
+  <rect x="1" y="1" width="638" height="204" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g stroke-width="2">
+    <rect x="24" y="28" width="248" height="59" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <rect x="368" y="28" width="248" height="59" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <path d="M280 57H357m-8-6 8 6-8 6" fill="none" stroke="#334155"/>
+    <path d="M385 121H474V146H599" fill="none" stroke="#2563eb" stroke-width="3"/>
+    <path d="M385 147H474V122H599" fill="none" stroke="#15803d" stroke-width="3"/>
+  </g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+    <g font-size="18" font-weight="700"><text x="148" y="63">EdgeTX: two-position switch</text><text x="492" y="63">ELRS: On/Off output</text></g>
+    <g font-size="15">
+      <text x="148" y="129">Channel below / above centre</text>
+      <text x="148" y="152">selects off / on</text>
+      <text x="492" y="179">Steady low or high after switching</text>
+    </g>
+  </g>
+</svg>
