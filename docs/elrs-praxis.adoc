@@ -190,6 +190,24 @@ loads, voltage drop and heating. LEDs still need current limiting.
 For inductive loads such as relays, connect `COM` to load positive
 to use the internal flyback diodes, as specified in the datasheet.
 
+.Alternative: External MultiSwitch modules
+****
+A ULN2803 drives larger loads from existing outputs; an external
+MultiSwitch adds its own switching outputs. This helps when the
+receiver pins are already in use or the loads are elsewhere on the model.
+
+* <<elrs.adoc#elrs-wm-multiswitch,ESP32-C3 Super Mini running ExpressLRS V4>>:
+  Uses spare GPIOs as MultiSwitch outputs. Control it over CRSF UART or
+  as an ESP-NOW slave. This board runs ExpressLRS, not the separate
+  ESP-IDF MultiSwitch firmware from `wmucpp`.
+* https://github.com/wimalopaan/wmucpp/tree/master/boards/rcmultiswitchG030[`rcmultiswitchG030`]:
+  Standalone STM32 MultiSwitch for CRSF, such as the
+  <<multiswitch.adoc#mswe8,MultiSwitch-E8>>.
+* https://github.com/wimalopaan/wmucpp/tree/master/boards/rcsupersimplemultiswitch[`rcsupersimplemultiswitch`]:
+  Simple AVR DIY build suitable for perfboard. See the
+  <<multiswitch.adoc#supersimple,project documentation>> for variants and protocols.
+****
+
 === 6. Use separate paths for RGB lights and sound
 
 *On the model:* An RGB strip changes colour while a sound module plays

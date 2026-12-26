@@ -208,6 +208,24 @@ beachten. LEDs brauchen weiterhin eine Strombegrenzung. Bei induktiver
 Last wie einem Relais den *COM*-Anschluss für die internen
 Freilaufdioden gemäß Datenblatt mit dem Last-Plus verbinden.
 
+.Alternative: Externe MultiSwitch-Module
+****
+Ein ULN2803 verstärkt vorhandene Ausgänge; ein externer MultiSwitch
+bringt eigene Schaltausgänge mit. Das hilft, wenn die Empfängerausgänge
+belegt sind oder die Verbraucher an anderer Stelle im Modell sitzen.
+
+* <<elrs.de.adoc#elrs-wm-multiswitch,ESP32-C3 Super Mini mit ExpressLRS V4>>:
+  Nutzt freie GPIOs als MultiSwitch-Ausgänge. Ansteuerung per CRSF-UART
+  oder als ESP-NOW-Slave. Hier läuft ExpressLRS, nicht die separate
+  ESP-IDF-MultiSwitch-Firmware aus `wmucpp`.
+* https://github.com/wimalopaan/wmucpp/tree/master/boards/rcmultiswitchG030[`rcmultiswitchG030`]:
+  Eigenständiger STM32-MultiSwitch für CRSF, etwa der
+  <<multiswitch.de.adoc#mswe8,MultiSwitch-E8>>.
+* https://github.com/wimalopaan/wmucpp/tree/master/boards/rcsupersimplemultiswitch[`rcsupersimplemultiswitch`]:
+  Einfacher AVR-Selbstbau, auch für Lochraster. Varianten und Protokolle
+  stehen in der <<multiswitch.de.adoc#supersimple,Projektdokumentation>>.
+****
+
 === 6. RGB-Licht und Sound über getrennte Wege steuern
 
 *Am Modell:* Die RGB-Leiste wechselt Farbe, während ein Soundmodul beim
