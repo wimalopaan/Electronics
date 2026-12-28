@@ -1,0 +1,181 @@
+= ExpressLRS V4 WM: Potis und Dreistufenschalter über I²C
+:lang: de
+:toc:
+:toc-title: Inhalt
+:toclevels: 2
+:imagesdir: ../elrs/v4-praxis
+:figure-caption: Abbildung
+
+<<elrs-praxis.de.adoc#,V4-Praxisleitfaden>> / RX-as-TX mit I²C-Gebern
+
+Beim Umbau eines alten Funktionsmodellsenders kann ein RadioMaster ER8
+mit *WM-TX-Firmware* die Bedienelemente einlesen und selbst per ELRS
+senden. In diesem Beispiel liest ein ADS1015 zwei Potis für proportionale
+Funktionen ein; ein PCAL9538A liest zwei Dreistufenschalter für
+MultiSwitch. Beide hängen am selben I²C-Bus. Die Schalter belegen keine
+RC-Kanäle.
+
+== Was du brauchst
+
+Einen ER8 mit passendem RX-as-TX-Hardwareprofil, je ein ADS1015- und
+PCAL9538A-Modul, zwei Potis, zwei *ON–OFF–ON*-Schalter und eine
+geregelte 3,3-V-Versorgung für die Geber. Der TX-Build braucht:
+
+[source,text]
+----
+-DWMEXTENSION
+-DWMRXTX_ANALOG
+-DWMI2C_ADS1015
+-DWMI2C_PCAL8
+----
+
+Die letzten beiden Optionen sind unabhängig. Für reine Poti-Eingänge
+genügt `WMI2C_ADS1015`, für reine MultiSwitch-Eingänge
+`WMI2C_PCAL8`. Der Schalter unterstützt PCAL9538A, PCAL6408A,
+PCAL9554B und PCAL9554C. In älteren Builds `WMI2C_PCAL9538A` durch
+`WMI2C_PCAL8` ersetzen; vorhandene `i2c_switch`-Einträge bleiben gleich.
+ESP-NOW ist nicht erforderlich. Zur Kompilierung und
+zum Flashen siehe die <<elrs.de.adoc#elrs-mods-v4,technische V4-Dokumentation>>
+und <<elrs.de.adoc#elrs-rxtx-analog,die RX-as-TX-Grundkonfiguration>>.
+
+== Verdrahten
+
+.Ein gemeinsamer I²C-Bus. Poti und Schalter sind je einmal gezeichnet und werden im Beispiel je zweimal angeschlossen.
+image::v4-rxtx-i2c.svg[2S versorgt den ER8 und einen separaten 3,3-V-Regler. ADS1015 und PCAL9538A teilen sich SDA und SCL mit Pull-ups auf 3,3 V sowie GND. Das Poti liegt zwischen 3,3 V und GND; der Schleifer geht zum ADC. Der Schalter verbindet den PCAL-Eingang je nach Stellung mit GND oder 3,3 V oder lässt ihn in der Mitte offen.]
+
+* Für den ER8 sind im Hardwareprofil `GPIO23` als SDA und `GPIO18`
+  als SCL vorgesehen. Das sind *GPIO-Nummern*, keine Stecker- oder
+  PWM-Kanalnummern. Prüfe die zugänglichen Anschlusspunkte bei deiner
+  Platinenvariante. Auf anderen Boards zwei freie, herausgeführte
+  GPIOs verwenden. Beim ESP8285 bleiben die CRSF-UART-Pads dafür gesperrt.
+* Beide Module und Potis mit geregelten *3,3 V* betreiben, alle Massen
+  verbinden. SDA und SCL jeweils auf 3,3 V hochziehen. Viele Module
+  bringen Pull-ups mit: Prüfe, welche bereits bestückt sind, bevor du
+  weitere parallel anschließt. Die 2S-Spannung (bis 8,4 V) gehört
+  weder an die Geber noch an die Busleitungen.
+  Beim PCAL6408A in diesem Aufbau sowohl `VDD(I2C-bus)` als auch
+  `VDD(P)` an geregelte 3,3 V anschließen.
+* Pro Poti die Außenanschlüsse mit 3,3 V und GND verbinden. Der Schleifer
+  geht an `AIN0` bzw. `AIN1`. Beim Schalter geht der gemeinsame Kontakt
+  an `P0` bzw. `P1`; die beiden Außenkontakte gehen an GND und 3,3 V.
+  In der Mitte bleibt der Eingang offen. Der PCAL schaltet für die
+  Erkennung zwischen seinen internen Pull-ups und Pull-downs um.
+
+== Das Hardwareprofil ergänzen
+
+Im WLAN-Modus die vorhandene `hardware.json` herunterladen und als
+Sicherung behalten. Die folgenden Felder in eine Kopie des
+*vollständigen* Profils einfügen bzw. dort vorhandene Einträge ersetzen.
+Die Funk- und sonstigen Pinzuordnungen bleiben erhalten.
+
+[source,json]
+----
+{
+  "i2c_sda": 23,
+  "i2c_scl": 18,
+  "i2c_analog": [72, 0, 992, 72, 1, 172],
+  "i2c_switch": [112, 0, 240, 0, 0, 112, 1, 240, 1, 0]
+}
+----
+
+.Jeder Eintrag besteht aus einer festen Folge von Werten
+[cols="1,2,3",options="header"]
+|===
+| Feld | Aufbau | Das Beispiel
+| `i2c_analog` | Adresse, AIN, Ersatzwert | `72, 0, 992` liest `AIN0` mit Ersatzwert Mitte. `72, 1, 172` liest `AIN1` mit Ersatzwert Minimum.
+| `i2c_switch` | Adresse, P-Pin, MultiSwitch-Gruppe, Slot, Ersatzstellung | `112, 0, 240, 0, 0` ordnet `P0` der Gruppe 240, Slot 0 zu. `112, 1, 240, 1, 0` ordnet `P1` derselben Gruppe, Slot 1 zu. In beiden Fällen ist die Ersatzstellung Mitte.
+|===
+
+* *Adressen dezimal eintragen:* ADS1015: `72`–`75` (`0x48`–`0x4B`);
+  PCAL9538A: `112`–`115` (`0x70`–`0x73`); PCAL6408A: `32`–`33`
+  (`0x20`–`0x21`); PCAL9554B: `32`–`39` (`0x20`–`0x27`);
+  PCAL9554C: `56`–`63` (`0x38`–`0x3F`). Bis zu vier PCAL-Bausteine
+  sind möglich. Jeder physische Baustein am Bus braucht eine eigene
+  Adresse; `0x20` und `0x21` stehen sowohl beim PCAL6408A als auch
+  beim PCAL9554B zur Wahl. Nicht jeder ADS1015-Breakout stellt alle
+  vier Adressen bereit.
+* *Potis werden RC-Kanäle:* Ohne `adc_inputs` landen die zwei Potis im
+  Beispiel auf CH1 und CH2. Sonst folgen sie in Listenreihenfolge auf
+  die lokalen GPIO-Geber. Bis zu vier ADS1015 mit je vier Eingängen sind
+  möglich, insgesamt aber höchstens 16 lokale RC-Kanäle.
+* *Schalter werden MultiSwitch-Stellungen:* Ein Slot (`0`–`7`) steht
+  für genau einen Dreistufenschalter. Die Firmware überträgt je Slot
+  zwei Bits: `0` = Mitte, `1` = GND, `2` = 3,3 V. Sie verwendet
+  `SET4` für eine Gruppe oder `SET4M` für mehrere Gruppen, nicht `SET`.
+  Gruppe `240` ist hier ein Beispiel für SUMD V3. Was eine Stellung
+  am Modell bewirkt, entscheidet der Empfänger oder das Schaltmodul.
+  Die aktuelle WM-SUMD-V3-Schaltausgabe unterscheidet nur `0` und
+  ungleich `0`: Sie fasst damit beide Endstellungen zusammen, obwohl
+  der Sender sie getrennt überträgt.
+  Eine Gruppe nicht gleichzeitig in EdgeTX belegen: Jeder Befehl
+  schreibt die ganze Gruppe.
+
+=== Profil laden
+
+Das Webformular *Hardware Layout* übernimmt `i2c_analog` und
+`i2c_switch` beim Speichern noch nicht. Sende die vollständige
+bearbeitete Datei stattdessen direkt an `/hardware.json`. Beispiel
+für die Verbindung mit dem ELRS-WLAN unter `10.0.0.1`:
+
+[source,bash]
+----
+curl -fsS http://10.0.0.1/hardware.json -o hardware-original.json
+# Kopie als hardware.json bearbeiten, dann hochladen:
+curl -fsS -H 'Content-Type: application/json' \
+  --data-binary @hardware.json http://10.0.0.1/hardware.json
+----
+
+Danach neu starten. Das allgemeine Hardwareformular anschließend
+nicht erneut speichern, ohne die beiden Felder zu sichern.
+
+== Was ist ein Ersatzwert?
+
+[IMPORTANT]
+====
+*Geberausfall ist kein Funkverlust.* Fehlt ein konfigurierter Baustein
+beim Start oder liefert er im Betrieb keine frischen Werte mehr,
+bleiben seine Kanäle und Slots reserviert. Der Sender überträgt
+stattdessen den eingestellten Ersatzwert. Bei *Funkverlust* greift
+weiterhin der Failsafe des Empfängers beziehungsweise des Zielgeräts.
+====
+
+Bei einem *Poti* sind `172`, `992` und `1811` die CRSF-Rohwerte für
+Minimum, Mitte und Maximum. Für einen passend konfigurierten
+Vorwärts-/Rückwärtsregler kann `992` Stopp bedeuten; bei einem reinen
+Vorwärtsregler kann das Minimum `172` Stopp sein. Entscheidend ist
+die Zuordnung im Modell, nicht die Zahl allein.
+
+Beim *Schalter* ist der Ersatzwert eine der drei Stellungen (`0`, `1`
+oder `2`). *`0` bedeutet Mittelstellung, nicht automatisch „Aus“.* Ein
+offener Schalterkontakt ist in der Mitte beabsichtigt; ein
+Leitungsbruch kann deshalb ebenfalls wie Mitte aussehen. Wähle den
+Ersatzwert für jede Funktion einzeln.
+
+== Auf der Werkbank prüfen
+
+1. Im TX-Lua-Menü *Analog Inputs / Gauge → I2C Status* nachsehen.
+   Bei erreichbaren Modulen erscheinen `ADS1015 0x48` und
+   `PCAL 0x70` mit `OK`. Das Menü listet nur konfigurierte Adressen
+   auf; es startet keinen Bus-Scan und unterscheidet die PCAL-Typen
+   nicht. Für frische Werte das Lua-Menü neu laden.
+2. Unter *Analog Inputs / Gauge → Start calibration* die Potis
+   zunächst in Neutralstellung bringen, den Befehl bestätigen und
+   alle Endlagen anfahren. Nach einer geänderten Kanalzuordnung
+   erneut kalibrieren. Die Dreistufenschalter brauchen keine
+   Poti-Kalibrierung.
+3. Ohne angeschlossenen Antrieb prüfen, ob am Modell die richtigen
+   RC-Kanäle ankommen und jede Schalterstellung die vorgesehene
+   Funktion auslöst. Strom
+   abschalten, einen I²C-Baustein trennen und erneut einschalten:
+   Nur die zugehörigen Geber sollen auf ihre Ersatzwerte gehen.
+   Funk-Failsafe getrennt prüfen.
+
+[cols="1,3",options="header"]
+|===
+| Anzeige | Bedeutung
+| `Checking` | Noch kein erfolgreicher Lesevorgang und noch kein gemeldeter Fehler.
+| `No response` | Der konfigurierte Treiber hat den Baustein nicht erfolgreich gelesen. Versorgung, Masse, SDA/SCL und Moduladresse prüfen.
+| `Lost` | Der Baustein war erreichbar, liefert aber keine frischen Lesewerte mehr. Wenn er wieder antwortet, erscheint nach dem Neuladen wieder `OK`.
+| `Local inputs inactive` | Die lokalen Geber werden gerade nicht abgefragt, etwa weil beim Start ESP-NOW als Geberquelle gewählt wurde.
+| `No I2C bus` | Geber sind konfiguriert, aber der Bus wurde nicht eingerichtet. Die SDA-/SCL-Pinzuordnung prüfen.
+|===

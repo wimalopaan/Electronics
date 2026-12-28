@@ -372,3 +372,7 @@ Geber über seinen ganzen Weg kalibrieren. Kanalreihenfolge,
 Mittelstellungen, Endlagen, Wirkrichtung und Failsafe vor dem ersten
 Fahrversuch ohne angetriebenes Modell prüfen. Einzelheiten stehen unter
 <<elrs.de.adoc#elrs-rxtx-analog,ELRS-Empfänger als TX-Modul mit direkten Analogeingängen>>.
+
+Wenn freie GPIOs fehlen oder Dreistufenschalter keine RC-Kanäle belegen
+sollen: <<elrs-rxtx-i2c.de.adoc#,Potis und Dreistufenschalter über I²C>>
+zeigt Verdrahtung, Hardwareprofil und Ersatzwerte am Beispiel eines ER8.
