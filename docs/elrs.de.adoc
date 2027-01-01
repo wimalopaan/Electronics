@@ -239,6 +239,10 @@ in ELRS V3 und V4 verfügbar ist und wie sie bezogen werden kann.
 | –
 | Fork: `WMESPNOW`, `WMESPNOW_BRIDGE`
 | TX-Target ohne HF-Pins; verbindet sich mit TX- oder RX-Master.
+| <<elrs-wss,Steuerung per WLAN (WSS) ohne Handsender>>
+| –
+| Fork: `WMESPNOW`, `WMRX_WEBSOCKET`
+| Nur ESP32-RX-Master, z.B. mit dem CoreTX-Web-Simulator.
 | <<elrs-rxtx-analog,RX-as-TX mit direkten Analogeingängen>>
 | –
 | Fork: `WMRXTX_ANALOG`
@@ -274,6 +278,7 @@ Für V3 kombiniert der Branch `3.x.x-wmaddress-arm4-sumdv3-chanext-switch` mehre
 | `-DWMESPNOW_SLAVE` | Mit `WMESPNOW`: Slave-fähiger Build; mit `WMMULTISWITCH` ist auch direktes CRSF-UART wählbar.
 | `-DWMESPNOW_BRIDGE` | Mit `WMESPNOW`: USB/ESP-NOW-Control-Bridge auf einem TX-Target ohne HF-Pins.
 | `-DWMESPNOW_TELEMETRY_BROADCAST` | Master leitet zusätzlich gewöhnliche CRSF-Telemetrie an die Slaves weiter.
+| `-DWMRX_WEBSOCKET` | Mit `WMESPNOW` auf einem ESP32-RX-Master: <<elrs-wss,Steuerung per WLAN (WSS)>>.
 | `-DWMRXTX_ANALOG` | RX-as-TX mit Analogeingängen an den PWM-Pins
 | `-DWMRELAY` | TX als CRSF-Relais (Adress-NAT, Link-Statistik `0x14` -> `0x15`)
 |===
@@ -297,6 +302,7 @@ Die folgenden Änderungen an ELRS
 * 32-Kanal-Erweiterung <<elrs-ch32>>
 * Möglichkeit zum Flashen / Einrichten von ESCape32-ESCs <<elrs-escape32>> (siehe auch <<escape32.de.adoc#,ESCape32: Firmware für eine Familie kleiner/mittlerer BLDC- und Bürstenmotorregler (bürstenlose/Bürsten-ESCs)>>)
 * Weiterleitung von CRSF über ESP-NOW (siehe auch <<elrs-esp-now>>)
+* Steuerung per WLAN (WSS) ohne Handsender (siehe <<elrs-wss>>)
 * Verwendung eines RX-as-TX-Empfängers als Sendermodul zur Modernisierung alter Sender (siehe auch <<elrs-rxtx-analog>>) 
 
 sind jetzt auch für ELRS V4 verfügbar.
@@ -520,6 +526,8 @@ RC-Frames dienen im UART-Modus nur der Verbindungsüberwachung; reguläre Servoa
 Die Bridge verbindet einen PC über USB-CRSF mit einem ESP-NOW-fähigen TX-Modul oder direkt mit einem RX-Master.
 Sie sucht automatisch nach einem verfügbaren Master; bei mehreren erreichbaren Mastern ist keine feste Priorität garantiert.
 Steuerdaten, CRSF-Konfiguration und Telemetrie werden weitergereicht. Die Bridge stellt zusätzlich ein eigenes CRSF-Gerät bereit.
+In dessen Menü stellt *TX Power Limit* die Sendeleistungsgrenze der Bridge auf 2–20 dBm; der gespeicherte Wert gilt nach einem Neustart der Bridge und ändert den Master nicht.
+Build-Vorgabe ist `WMTX_ESPNOW_TX_DBM` (standardmäßig 10 dBm); nur auf der Werkbank ändern.
 
 Zur Bedienung vorzugsweise den https://wimalopaan.github.io/CoreTx/[CoreTX-Web-Simulator] verwenden.
 Die Bridge per USB verbinden; alternativ ein Sendemodul über eine geeignete serielle CRSF-Schnittstelle anschließen.
@@ -542,6 +550,21 @@ Nach einer Modellwahl ist ein neuer RC-Frame nötig; Basis- und erweiterte Bridg
 Am normalen TX hat die serielle CRSF-Quelle Vorrang; beim analogen RX-as-TX gilt zusätzlich die dreisekündige Startwahl.
 
 Das vollständige https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/ESP-NOW-Protokoll.adoc[ESP-NOW-V6-Protokoll] beschreibt Paketformat, Anmeldung und Zeitlimits.
+
+[[elrs-wss]]
+=== Steuerung per WLAN (WSS) ohne Handsender
+
+Ein ESP32-RX-Master kann ein eigenes WLAN aufspannen und CRSF über eine verschlüsselte WebSocket-Verbindung (`wss://10.0.0.1/crsf`) annehmen.
+So lässt sich das Modell direkt aus dem Browser mit dem https://wimalopaan.github.io/CoreTx/[CoreTX-Web-Simulator] steuern, ohne Bridge und Sendemodul.
+
+* Bauen mit `-DWMEXTENSION`, `-DWMESPNOW` und `-DWMRX_WEBSOCKET` (ESP32-RX-Target mit vollständigem HF-Layout, ohne `WMESPNOW_SLAVE`).
+* Das WLAN-Passwort ist die Bindphrase aus `MY_BINDING_PHRASE` (8–32 Zeichen) oder ein in der Weboberfläche gespeichertes eigenes Passwort.
+* Das CA-Zertifikat aus der Weboberfläche einmal je PC bzw. Tablet eintragen; es gilt für alle Empfänger.
+* WSS nimmt keine Steuerdaten an, wenn seit dem Einschalten eine ELRS-Funkverbindung bestanden hat.
+
+WARNING: Erst ohne Propeller bzw. aufgebockt testen und den Failsafe prüfen.
+
+Zertifikat, Verbindungsaufbau und Protokoll beschreibt die https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/WM-Erweiterungen.adoc#wss-steuerung[Anleitung des Forks].
 
 [[elrs-rxtx-analog]]
 === ELRS-Empfänger als TX-Modul mit direkten Analogeingängen

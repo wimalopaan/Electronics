@@ -230,6 +230,10 @@ in ELRS V3 and V4, and how to get it.
 | –
 | fork: `WMESPNOW`, `WMESPNOW_BRIDGE`
 | TX target without RF pins; connects to a TX or RX master.
+| <<elrs-wss,Wi-Fi control (WSS) without a handset>>
+| –
+| fork: `WMESPNOW`, `WMRX_WEBSOCKET`
+| ESP32 RX master only, e.g. with the CoreTX web simulator.
 | <<elrs-rxtx-analog,RX-as-TX with direct analog inputs>>
 | –
 | fork: `WMRXTX_ANALOG`
@@ -265,6 +269,7 @@ For V3 the branch `3.x.x-wmaddress-arm4-sumdv3-chanext-switch` combines several 
 | `-DWMESPNOW_SLAVE` | With `WMESPNOW`: slave-capable build; with `WMMULTISWITCH`, direct CRSF UART is also selectable.
 | `-DWMESPNOW_BRIDGE` | With `WMESPNOW`: USB/ESP-NOW control bridge on a TX target without RF pins.
 | `-DWMESPNOW_TELEMETRY_BROADCAST` | Master also forwards ordinary CRSF telemetry to the slaves.
+| `-DWMRX_WEBSOCKET` | With `WMESPNOW` on an ESP32 RX master: <<elrs-wss,Wi-Fi control (WSS)>>.
 | `-DWMRXTX_ANALOG` | RX-as-TX with analog inputs on the PWM pins
 | `-DWMRELAY` | TX as CRSF relay (address NAT, link-stat `0x14` -> `0x15`)
 |===
@@ -288,6 +293,7 @@ The following modifications to ELRS
 * 32 channels extension <<elrs-ch32>>
 * ability to flash / setup ESCape32 ESCs <<elrs-escape32>> (s.a. <<escape32.adoc#,ESCape32: firmware for a family of small/medium BLDC (and brushed) motor controller (brushless/brushed ESC)>>)
 * forward CRSF over ESP-NOW (s.a. <<elrs-esp-now>>)
+* Wi-Fi control (WSS) without a handset (s.a. <<elrs-wss>>)
 * use RX-as-TX receiver as tx-module for reneweing old handsets (s.a. <<elrs-rxtx-analog>>) 
 
 are also available for ELRS V4 now.
@@ -510,6 +516,8 @@ In UART mode RC frames only indicate link activity; normal servo outputs remain 
 The bridge connects a PC over USB CRSF to an ESP-NOW-enabled TX module or directly to an RX master.
 It automatically searches for an available master; no fixed priority is guaranteed when several are in range.
 Control data, CRSF configuration and telemetry are forwarded. The bridge also exposes its own CRSF device.
+Its *TX Power Limit* menu setting adjusts the bridge's transmit power limit from 2–20 dBm; the saved value applies after restarting the bridge and does not change the master.
+The build default is `WMTX_ESPNOW_TX_DBM` (10 dBm by default); reconfigure only on the bench.
 
 Prefer the https://wimalopaan.github.io/CoreTx/[CoreTX web simulator] for operation.
 Connect the bridge by USB, or connect a TX module through a suitable serial CRSF interface.
@@ -532,6 +540,21 @@ A new RC frame is required after model selection; base and extended bridge chann
 Serial CRSF has priority on a normal TX; analog RX-as-TX also uses its three-second startup selection.
 
 The full https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/ESP-NOW-Protokoll.adoc[ESP-NOW V6 protocol documentation] (German) describes packet format, registration and timeouts.
+
+[[elrs-wss]]
+=== Wi-Fi control (WSS) without a handset
+
+An ESP32 RX master can open its own Wi-Fi network and accept CRSF over an encrypted WebSocket (`wss://10.0.0.1/crsf`).
+This allows controlling the model directly from a browser with the https://wimalopaan.github.io/CoreTx/[CoreTX web simulator], without bridge or TX module.
+
+* Build with `-DWMEXTENSION`, `-DWMESPNOW` and `-DWMRX_WEBSOCKET` (ESP32 RX target with a complete RF layout, without `WMESPNOW_SLAVE`).
+* The Wi-Fi password is the binding phrase from `MY_BINDING_PHRASE` (8–32 characters) or a separate password saved in the web UI.
+* Install the CA certificate from the web UI once per PC or tablet; it is valid for all receivers.
+* WSS accepts no control data if an ELRS radio link has existed since power-up.
+
+WARNING: Test without propellers or with the model raised, and check failsafe.
+
+Certificate, connection setup and protocol are described in the https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/WM-Extensions.adoc#wss-control[fork's guide].
 
 [[elrs-rxtx-analog]]
 === ELRS-receiver as TX-module with direct analog inputs
