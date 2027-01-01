@@ -310,6 +310,7 @@ sind jetzt auch für ELRS V4 verfügbar.
 Den Quellcode finden Sie hier: https://github.com/wimalopaan/ExpressLRS/tree/wmextensions[]
 
 Die vollständige https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/WM-Erweiterungen.adoc[Build- und Konfigurationsanleitung des Forks] beschreibt auch die Hardwarelayouts.
+Welche Funktionen eine installierte Firmware enthält, zeigen die https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/WM-Features.adoc[WM-Feature-Bits]; entschlüsseln lassen sie sich mit dem https://htmlpreview.github.io/?https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/wm-features.html[Online-Dekoder] (über den Drittanbieterdienst htmlpreview.github.io).
 Mit PlatformIO aus `src` das passende RX-/TX-Target bauen. Im ExpressLRS Configurator **Local** wählen und auf `<Checkout>/src` zeigen lassen.
 Die eigenen WM-Flags in `src/super_defines.txt` setzen; der Configurator schreibt `user_defines.txt` selbst.
 

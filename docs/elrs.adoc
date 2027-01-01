@@ -300,7 +300,8 @@ are also available for ELRS V4 now.
 
 Please find the source code here: https://github.com/wimalopaan/ExpressLRS/tree/wmextensions[]
 
-The fork's full https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/WM-Erweiterungen.adoc[build and configuration guide (German)] also covers hardware layouts.
+The fork's full https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/WM-Extensions.adoc[build and configuration guide] also covers hardware layouts.
+The https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/WM-Features.adoc[WM feature bits] (German) show which features an installed firmware contains; they can be decoded with the https://htmlpreview.github.io/?https://github.com/wimalopaan/ExpressLRS/blob/wmextensions/docs/wm-features.html[online decoder] (via the third-party service htmlpreview.github.io).
 With PlatformIO, build the appropriate RX or TX target from `src`. In ExpressLRS Configurator, choose **Local** and select `<checkout>/src`.
 Put custom WM flags in `src/super_defines.txt`; the Configurator generates `user_defines.txt`.
 
